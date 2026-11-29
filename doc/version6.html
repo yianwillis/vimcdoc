@@ -139,13 +139,13 @@ Vim 间通信                               <a href="version6.html#new-vim-serve
 替代命令与 Vi 兼容                              <b class="vimtag"> <a name="substitute-CR">substitute-CR</a> </b>
 </section><hr class="singleline" /><section class=inner>
 
-替代字符串 (substitute 命令的 "to" 部分) 现在和 Vi 兼容。以前，<code class="keystroke">CTRL-V</code> 有特殊含
+替代字符串 (替代命令的 "替代目标" 部分) 现在和 Vi 兼容。以前，<code class="keystroke">CTRL-V</code> 有特殊含
 义，可以用来防止 <code class="special">&lt;CR&gt;</code> 插入换行符，但这使得在换行符之前无法插入 <code class="keystroke">CTRL-V</code>。现在使
-用反斜杠来防止 <code class="special">&lt;CR&gt;</code> 产生换行符。因为反斜杠数量减半，仍然可以在行尾插入换行符
-(<code class="vim">译者注</code>: 似应为反斜杠)。这和 Vi 类似，但和 6.0 之前的 Vim 版本不兼容。
+用反斜杠来防止 <code class="special">&lt;CR&gt;</code> 产生换行符。因为反斜杠数量减半，仍然可以通过插入成对反斜杠
+的方式在行尾插入换行符。这和 Vi 类似，但和 6.0 之前的 Vim 版本不兼容。
 
-如果 ":s" 命令不进行任何替代，它不再设置 '[ 和 '] 位置标记。这和 Vi 无关，因为
-它没有这些位置标记。
+ <a href="change.html#:s">:s</a>  命令不进行任何实际替代时，不再会设置 '[ 和 '] 位置标记。这与 Vi 兼容性无
+关，因为 Vi 并无这些位置标记。
 
 
 引入全局选项值                                  <b class="vimtag"> <a name="new-global-values">new-global-values</a> </b>
@@ -154,10 +154,10 @@ Vim 间通信                               <a href="version6.html#new-vim-serve
 现在，局部于缓冲区或窗口的选项有了全局值。以前，局部选项会从一个缓冲区复制到另
 一个。如果编辑另一个文件，模式行的选项值可能被用在错误的文件上。现在，进入以前
 没有使用过的缓冲区时会使用全局值。另外，如果在一个窗口里编辑另一个缓冲区，窗口
-的局部变量会被复位到它们的全局值上。":set" 命令同时设置局部值和全局值，这仍然
+的局部变量会被复位到它们的全局值上。 <a href="options.html#:set">:set</a>  命令同时设置局部值和全局值，这仍然
 是兼容的行为。但模式行只会设置局部值，这与后向不兼容。
 
-现在， :let &amp;opt = val  会同时设置局部值和全局值，类似于  <a href="options.html#:set">:set</a> 。新增的命令可
+现在，`:let &amp;opt = val`  会同时设置局部值和全局值，类似于  <a href="options.html#:set">:set</a> 。新增的命令可
 以分别设置全局或局部值:
         :let &amp;opt = val         类似于 ":set"
         :let &amp;g:opt = val       类似于 ":setglobal"
@@ -167,12 +167,13 @@ Vim 间通信                               <a href="version6.html#new-vim-serve
 <a href="options.html#'fileencoding'">'fileencoding'</a> 作用变更                         <b class="vimtag"> <a name="fileencoding-changed">fileencoding-changed</a> </b>
 </section><hr class="singleline" /><section class=inner>
 
-在 Vim 5.x 里，<a href="options.html#'fileencoding'">'fileencoding'</a> 用来设置 Vim 里所有的编码。这有点奇怪，因为它是
-局部于缓冲区的，但它影响所有的缓冲区。不同的缓冲区不可能有不同的设置，因为它改
-变了所有缓冲区的文本的解释方式。
-现在，它被用作缓冲区相关文件的编码。如果仍然设置 <a href="options.html#'fileencoding'">'fileencoding'</a>，它可能被
-<a href="options.html#'fileencodings'">'fileencodings'</a> 检测到的编码替代，因而是 "基本上无害的"。
-旧的 FileEncoding 自动命令现在和新的 EncodingChanged 事件相同。
+在 Vim 5.x 中，<a href="options.html#'fileencoding'">'fileencoding'</a> 曾用于设置整个 Vim 内部使用的编码。这有点奇怪，
+因为该选项为缓冲区局部选项，却会影响所有缓冲区。不同缓冲区不可能使用不同的编
+码，因为它改变了 Vim 对所有缓冲区中文本的解释方式。
+现在，该选项仅被用于指定本缓冲区关联文件所使用的编码。如果仍然手动设置
+<a href="options.html#'fileencoding'">'fileencoding'</a>，它很可能会被 <a href="options.html#'fileencodings'">'fileencodings'</a> 自动检测到的编码覆盖，因而设置该
+选项 "基本不会造成不良影响"。
+旧的 FileEncoding 自动命令现在等价于新引入的 EncodingChanged 事件。
 
 
 二合字母变更                                    <b class="vimtag"> <a name="digraphs-changed">digraphs-changed</a> </b>
@@ -184,52 +185,52 @@ Vim 间通信                               <a href="version6.html#new-vim-serve
 文件类型检测变更                                <b class="vimtag"> <a name="filetypedetect-changed">filetypedetect-changed</a> </b>
 </section><hr class="singleline" /><section class=inner>
 
-过去，文件类型检测使用 "filetype" 自动命令组。这和 FileType 事件名混淆 (大小写
-是忽略的)。现在，该组叫做 "filetypedetect"。旧的名字仍然可用，但如果使用了
-"filetype" 组，`:filetype off` 不会删除里面的自动命令。
-   <a href="options.html#'runtimepath'">'runtimepath'</a> 的支持使 "myfiletypefile" 和 "mysyntaxfile" 机制被废弃。但为
-了后向兼容，它们仍然保留。
+过去，文件类型检测使用 "filetype" 自动命令组。这容易和 FileType 事件名混淆 (事
+件名忽略大小写)。现在，该组叫做 "filetypedetect"。"filetype" 组仍然可用，但如
+果使用旧名，其中的自动命令不会被 `:filetype off` 清除。
+   对 <a href="options.html#'runtimepath'">'runtimepath'</a> 的支持使得 "myfiletypefile" 和 "mysyntaxfile" 机制
+( <a href="syntax.html#synload-2">synload-2</a> 、 <a href="syntax.html#synload-4">synload-4</a> ) 不再必要。不过，为了后向兼容，这两种机制仍然保留。
 
-FileType 事件和 <a href="options.html#'syntax'">'syntax'</a> 选项设置之间的联系，以前在 "syntax" 自动命令组里设
-置。这和 Syntax 事件名有混淆。该组现在叫 "syntaxset"。
+以前，FileType 事件与设置 <a href="options.html#'syntax'">'syntax'</a> 选项之间的关联是在 "syntax" 自动命令组中定
+义的。这容易和 Syntax 事件名混淆。现在，该组已更名为 "syntaxset"。
 
-发布的语法文件不再包含 "syntax clear"。这样，一个文件包含另一个文件时不再需要
-什么技巧。现在，语法的清理在设置 <a href="options.html#'syntax'">'syntax'</a> 选项时进行 (通过 synload.vim 里加入
-的自动命令)。当 <a href="options.html#'syntax'">'syntax'</a> 的值不对应任何语法文件时，也会进行语法清理；以前则保
-留已有的高亮。
+官方语法脚本现已不再包含 `syntax clear` 指令。从而使一个语法脚本可以正常包含另
+一个语法脚本，不再需要特殊技巧。语法清理现在会在设置 <a href="options.html#'syntax'">'syntax'</a> 选项时进行 (通过
+synload.vim 里添加的自动命令实现)。当 <a href="options.html#'syntax'">'syntax'</a> 值不对应任何语法文件时，也会进
+行语法清理；以前这种情况会保留已有高亮。
 
 
 引入列表外缓冲区                                <b class="vimtag"> <a name="new-unlisted-buffers">new-unlisted-buffers</a> </b>
 </section><hr class="singleline" /><section class=inner>
 
-现在，缓冲区有了区别，有些只是不出现在缓冲区列表里，有些则实际上并不存在。
- <a href="windows.html#:ls">:ls</a> 、 <a href="windows.html#:bnext">:bnext</a> 、 <a href="windows.html#:blast">:blast</a>  以及缓冲区菜单的命令会跳过不出现在缓冲区列表中的缓冲
-区。 <a href="windows.html#unlisted-buffer">unlisted-buffer</a> 
-<a href="options.html#'buflisted'">'buflisted'</a> 选项可以用来决定缓冲区是否出现在缓冲区列表里。
+现在，缓冲区可以仅在缓冲区列表中不显示，这与实际不在缓冲区列表中并不相同。
+ <a href="windows.html#:ls">:ls</a> 、 <a href="windows.html#:bnext">:bnext</a> 、 <a href="windows.html#:blast">:blast</a>  等命令以及缓冲区菜单都会跳过不在缓冲区列表中列出的缓
+冲区。 <a href="windows.html#unlisted-buffer">unlisted-buffer</a> 
+<a href="options.html#'buflisted'">'buflisted'</a> 选项可以用来控制每个缓冲区是否在缓冲区列表中列出。
 
-以前把缓冲区加到缓冲区列表的一些命令，现在会建立列表外缓冲区。这意味着
- <a href="windows.html#:bnext">:bnext</a>  和  <a href="windows.html#:ball">:ball</a>  不会找到这些文件，除非实际开始编辑。例如，`:write file` 和
-`:read file` 的轮换文件所使用的缓冲区。
-   别的命令以前完全删除缓冲区，而现在只从缓冲区列表里删除缓冲区。依赖于缓冲区
-不存在的命令可能会失败。例如，自动命令里用了  <a href="windows.html#:bdelete">:bdelete</a>  命令，该自动命令可能会
-因依赖于其后发生的事情而失败 (过去用于自动测试里)。
- <a href="windows.html#:bwipeout">:bwipeout</a>  可以用来实现  <a href="windows.html#:bdelete">:bdelete</a>  的旧含义。
+部分以前将缓冲区加入缓冲区列表的命令现在会创建列表外缓冲区。这意味着
+ <a href="windows.html#:bnext">:bnext</a>  和  <a href="windows.html#:ball">:ball</a>  等命令在实际开始编辑前，并不会找到此类文件。例如，
+`:write file` 和 `:read file` 会为轮换文件使用列表外缓冲区。
+   以前会完全删除缓冲区的其他命令，现在仅会将缓冲区从缓冲区列表中移除。那些依
+赖缓冲区不再存在这一条件的命令可能因此失效。例如，自动命令过去会依赖调用
+ <a href="windows.html#:bdelete">:bdelete</a>  命令后的某项操作会因缓冲区被删除而失败 (这种用法曾用于自动化测试)。
+ <a href="windows.html#:bwipeout">:bwipeout</a>  可用于实现  <a href="windows.html#:bdelete">:bdelete</a>  的原有语义。
 
-BufDelete 自动命令事件现在在从缓冲区列表里删除缓冲区时触发。BufCreate 事件则在
-缓冲区列表里加入新建立或已有的缓冲区时触发。BufAdd 是 BufCreate 的新名字。新的
-BufNew 事件用于任何缓冲区的建立，而 BufWipeout 用于真正删除缓冲区。
+BufDelete 自动命令事件现在会在将缓冲区从缓冲区列表中移除时触发。BufCreate 事件
+则在向缓冲区列表加入新建或已有缓冲区时触发。BufAdd 是 BufCreate 的新名。
+新增 BufNew 事件在新建任意缓冲区时触发，而 BufWipeout 在真正删除缓冲区时触发。
 
-进行插入模式的补全时，只有缓冲区列表里的缓冲区会被扫描。在 <a href="options.html#'complete'">'complete'</a> 里加入
-'U' 标志位，可以从列表外缓冲区中寻找补全。
+执行插入模式补全时，缺省仅扫描缓冲区列表中的缓冲区。在 <a href="options.html#'complete'">'complete'</a> 中包含 'U'
+标志位后，也会从列表外缓冲区中查找补全。
 
-列表外缓冲区不会在 viminfo 文件里保存。
+ viminfo 文件中不保存列表外缓冲区。
 
 
 命令行模式 <code class="keystroke">CTRL-U</code> 作用变更                              <b class="vimtag"> <a name="CTRL-U-changed">CTRL-U-changed</a> </b>
 </section><hr class="singleline" /><section class=inner>
 
-编辑命令行时，<code class="keystroke">CTRL-U</code> 过去清除整行。在多数外壳里，它只清除光标之前的字符。现在
-其行为也类似于此。(Steve Wall)
+编辑命令行时，<code class="keystroke">CTRL-U</code> 过去清除整行。但在多数外壳里，它只删除光标之前的字符。现
+在 Vim 也改为与外壳相同的行为。(Steve Wall)
 
 可用 <code class="keystroke">CTRL-E</code> <code class="keystroke">CTRL-U</code> 获取旧行为:
 <code class="example">        :cnoremap &lt;C-U&gt; &lt;C-E&gt;&lt;C-U&gt;</code>
@@ -238,34 +239,34 @@ BufNew 事件用于任何缓冲区的建立，而 BufWipeout 用于真正删除�
 移除 Ctags                                      <b class="vimtag"> <a name="ctags-gone">ctags-gone</a> </b>
 </section><hr class="singleline" /><section class=inner>
 
-Ctags 不再是 Vim 发布的一部分。现在它独立门户，值得单独发布。Ctags 可以在这里
-找到: <a href="http://ctags.sf.net/">http://ctags.sf.net/</a>。
+Ctags 不再是 Vim 发布的一部分。现在它已独立门户，值得单独发布。
+可在此处获取独立发布的 Ctags: <a href="http://ctags.sf.net/">http://ctags.sf.net/</a>。
 
 
 重新调整文档                                    <b class="vimtag"> <a name="documentation-6">documentation-6</a> </b>
 </section><hr class="singleline" /><section class=inner>
 
-文档现在经过了重新调整，每个项目不一定还在 Vim 5.x 相同的位置。
-- 加入了用户手册，有些项目被移到了参考手册。
-- 快速参考指南现在放到了单独的文件里 (以便打印)。
+文档现在进行了重新调整，原有项目未必还在 Vim 5.x 的相同位置。
+- 新增用户手册，部分项目从参考手册移到用户手册。
+- 快速参考指南现在放入一篇独立文档 (方便打印)。
 
-文档里的示例以前用第一列的 "&gt;" 标出，这增加了复制/粘贴这些示例的困难。现在示例
-以单个 "&gt;" 开始，以第一列出现的 "&lt;" 或非空白结束。这样在没有高亮的时候看起来更
-好一些。
+文档里的示例以前用首列出现的 "&gt;" 标出，这增加了复制/粘贴这些示例的困难。现在整
+段示例代码以单个 "&gt;" 开始，而以首列出现的 "&lt;" 或任意非空白字符结束。即使没有高
+亮，这样看起来也比较美观。
 
-不再用 <a href="options.html#'helpfile'">'helpfile'</a> 来找到帮助标签文件。这样用户就可以加入自己的帮助文件 (比如，
-插件的文档)。
+不再通过 <a href="options.html#'helpfile'">'helpfile'</a> 查找帮助标签文件。方便用户可加入个人帮助文档 (如插件相关文
+档)。
 
 
 无模式选择和剪贴板                              <b class="vimtag"> <a name="modeless-and-clipboard">modeless-and-clipboard</a> </b>
 </section><hr class="singleline" /><section class=inner>
 
-无模式的选择用于在无法使用可视模式时选择文本，例如在编辑命令行时或者在 more 提
-示时。
-Vim 5.x 里，总是使用无模式的选择。MS-Windows 上，这导致剪贴板被覆盖，而且没有
-办法避免。现在，无模式的选择由 <a href="options.html#'guioptions'">'guioptions'</a> 里的 'a' 和 'A' 标志位以及
-<a href="options.html#'clipboard'">'clipboard'</a> 里的 "autoselect" 和 "autoselectml" 控制。缺省，在 MS-Windows 上没
-有自动复制。用  <a href="cmdline.html#c_CTRL-Y">c_CTRL-Y</a>  命令手动复制选区。
+无法使用可视模式 (例如在编辑命令行或处于 more 提示  <a href="message.html#more-prompt">more-prompt</a> ) 时，可以使用
+无模式选择选择文本。
+Vim 5.x 中，总是使用无模式选择。MS-Windows 上，这会导致剪贴板被覆盖，而且没有
+办法避免。无模式选择现在由 <a href="options.html#'guioptions'">'guioptions'</a> 中的 'a' 和 'A' 标志位以及 <a href="options.html#'clipboard'">'clipboard'</a>
+中的 "autoselect" 和 "autoselectml" 控制。在 MS-Windows 上，缺省不进行自动复
+制。需用  <a href="cmdline.html#c_CTRL-Y">c_CTRL-Y</a>  命令手动复制选区。
 
 要恢复旧行为，可用:
 <code class="example"></code>
@@ -275,11 +276,11 @@ Vim 5.x 里，总是使用无模式的选择。MS-Windows 上，这导致剪贴�
 细小的不兼容之处                                <b class="vimtag"> <a name="incomp-small-6">incomp-small-6</a> </b>
 </section><hr class="singleline" /><section class=inner>
 
-为了更好的安全性，模式行上不再能设置 <a href="options.html#'backupdir'">'backupdir'</a>、<a href="options.html#'cdpath'">'cdpath'</a>、<a href="options.html#'directory'">'directory'</a>、
+为提升安全性，模式行上不再接受设置选项 <a href="options.html#'backupdir'">'backupdir'</a>、<a href="options.html#'cdpath'">'cdpath'</a>、<a href="options.html#'directory'">'directory'</a>、
 <a href="options.html#'equalprg'">'equalprg'</a>、<a href="options.html#'errorfile'">'errorfile'</a>、<a href="options.html#'formatprg'">'formatprg'</a>、<a href="options.html#'grepprg'">'grepprg'</a>、<a href="options.html#'helpfile'">'helpfile'</a>、<a href="options.html#'makeef'">'makeef'</a>、
 <a href="options.html#'makeprg'">'makeprg'</a>、<a href="options.html#'keywordprg'">'keywordprg'</a>、<a href="options.html#'cscopeprg'">'cscopeprg'</a>、<a href="options.html#'viminfo'">'viminfo'</a> 和 <a href="options.html#'runtimepath'">'runtimepath'</a>。
 
-<a href="options.html#'breakat'">'breakat'</a> 的缺省值不再包含 '_':  关键字里经常用到下划线。
+<a href="options.html#'breakat'">'breakat'</a> 缺省值不再包含 '_': 关键字里经常用到下划线。
 
 <a href="options.html#'mousehide'">'mousehide'</a> 的缺省值打开，因为这适用于多数人。
 
@@ -358,7 +359,7 @@ Vim book" 的部分内容，而后者也在 OPL 下发行。缺点是，我们�
 
  <code class="badlink">"ayy</code>  之后，不要让  <code class="badlink">""yy</code>  或 `:let @" = val` 覆盖 "a 寄存器。改用无名寄存器。
 
-MSDOS: 模式 "*.*" 过去也会匹配没有句号的文件名。这和其它版本不一致。
+MSDOS: 模式 "*.*" 过去也会匹配没有句号的文件名。这和其他版本不一致。
 
 插入模式里，<code class="keystroke">CTRL-O</code> <code class="keystroke">CTRL-\</code> <code class="keystroke">CTRL-N</code> <code class="special">{cmd}</code> 会留在普通模式。过去它会回到插入模式。
 这使得 <code class="keystroke">CTRL-\</code> <code class="keystroke">CTRL-N</code> 的含义不清，因为它本应把我们带到普通模式 (尤其是在
@@ -591,7 +592,7 @@ Vim 现在可以编辑 UTF-8 编码的文件。可以使用至多 31 位的字�
 见  <a href="mbyte.html#UTF-8">UTF-8</a> 。
 
 也支持 UCS-2、UCS-4 和 UTF-16 编码，它们在内部转换为 UTF-8。还提供在 Latin1
-环境下编辑 Unicode 文件的支持。其它的编码使用 iconv() 转换，或者使用
+环境下编辑 Unicode 文件的支持。其他的编码使用 iconv() 转换，或者使用
 <a href="options.html#'charconvert'">'charconvert'</a> 指定的外部转换器。
 
 新增大量多字节支持项目:
@@ -617,7 +618,7 @@ Vim 现在可以编辑 UTF-8 编码的文件。可以使用至多 31 位的字�
 - 加入韩语的字符类检测支持。同时修正了 search.c 的 cls()。(Chong-Dae Park)
 - Win32: 无需 IME 输入多字节字符。(Alexander Smishlajev)
 - Win32 使用 Mingw: 编译时加入 iconv 库。(Ron Aaron)
-- Win32 使用 MSVC: 动态载入 iconv.dll 库。(Muraoka Taro)
+- Win32 使用 MSVC: 动态加载 iconv.dll 库。(Muraoka Taro)
 - 可以用 Borland 5.5 编译多字节版本和 iconv 支持。(Yasuhiro Matsumoto)
 - 加入 <a href="options.html#'delcombine'">'delcombine'</a> 选项: 单独删除组合字符。(Ron Aaron)
 -  "xim" 不再需要 "xfontset" 特性。现在，它们是两个独立的特性。
@@ -643,10 +644,10 @@ Vim 现在可以编辑 UTF-8 编码的文件。可以使用至多 31 位的字�
   如果没有语言映射的话。<code class="keystroke">CTRL-^</code> 也切换输入方法 (Input Method) 的使用。可以在输
   入一半的时候切换出 IM。
 -  <a href="map.html#:map">:map</a>  的 "<code class="special">&lt;char-123&gt;</code>" 参数可以指定字符的十进制、八进制和十六进制的值。
-- 实现了 <a href="options.html#'keymap'">'keymap'</a> 选项: 载入键盘映射表文件。用  <a href="map.html#:lnoremap">:lnoremap</a>  定义该键盘映射表
+- 实现了 <a href="options.html#'keymap'">'keymap'</a> 选项: 加载键盘映射表文件。用  <a href="map.html#:lnoremap">:lnoremap</a>  定义该键盘映射表
   的映射。新的  <a href="mbyte.html#:loadkeymap">:loadkeymap</a>  命令可以在键盘映射表文件里使用。
 - 加入 <a href="options.html#'statusline'">'statusline'</a> 的 'k' 标志位: 使用键盘映射表时，显示  <code class="badlink">b:keymap_name</code>  或
-  <a href="options.html#'keymap'">'keymap'</a> 的值。如果未载入键盘映射表而激活了  <a href="map.html#:lmap">:lmap</a>  映射，则显示 "<code class="special">&lt;lang&gt;</code>"。
+  <a href="options.html#'keymap'">'keymap'</a> 的值。如果未加载键盘映射表而激活了  <a href="map.html#:lmap">:lmap</a>  映射，则显示 "<code class="special">&lt;lang&gt;</code>"。
   状态行中缺省也显示此文本。
 - 加入 <a href="options.html#'iminsert'">'iminsert'</a> 和 <a href="options.html#'imsearch'">'imsearch'</a> 选项: 用选项指定使用的是语言映射还是输入方法。
   (Muraoka Taro)
@@ -665,7 +666,7 @@ Vim 现在可以编辑 UTF-8 编码的文件。可以使用至多 31 位的字�
 - UTF-8:  <a href="change.html#r">r</a>  可以使用包含组合字符的  <a href="map.html#:lmap">:lmap</a> 。也适用于  <a href="motion.html#f">f</a> ，现在可以寻找包含组
   合字符的字符。
 
-其它多字节字符的新增特点:
+其他多字节字符的新增特点:
 - euc-jp 支持双字节单宽度字符: 0x8E 开始的字符。增加 ScreenLines2[] 来保存第二
   个字节。
 
@@ -696,7 +697,7 @@ Fernandez)、意大利语 (Antonio Colombo)、日语 (Yasuhiro Matsumoto) 和法
 - 删除了 "不再可用的 locale" (Marcin Dalecki)。
 - 图标里不使用颜色名，使用 RGB 值。因为名称可能经过翻译。
 - Win32: 加入 global IME 支持 (Muraoka)
-- Win32: 加入动态载入 IME 的支持。
+- Win32: 加入动态加载 IME 的支持。
 -  <a href="message.html#:messages">:messages</a>  显示关于消息维护者或<code class="vim">译者</code>。有消息和翻译错误时可用于联系相应人员。
 - configure 的 --disable-nls 参数: 关闭 gettext() 的使用。(Sung-Hyun Nam)
 - 加入使用 MingW 编译器的 Win32 版本的 NLS 支持。(Eduardo Fernandez)
@@ -927,7 +928,7 @@ Unix 上支持 dec 鼠标。(Steve Wall)
 
 32 位 Dos: 加入 Windows 剪贴板的支持。(David Kotchan)
 
-Win32: 动态载入 Perl 和 Python。可以编译 Vim 来使用这些接口，并在运行时寻找这
+Win32: 动态加载 Perl 和 Python。可以编译 Vim 来使用这些接口，并在运行时寻找这
 些 DLL。(Muraoka Taro)
 
 用 Cygwin 编译 Win32 GUI。同时编译 vimrun、dosinst 和 uninstall。(Gerfried)
@@ -1040,7 +1041,7 @@ ACL。(Tomas Ogren) SGI 亦然。
 色彩方案                                                <b class="vimtag"> <a name="new-color-schemes">new-color-schemes</a> </b>
 </section><hr class="singleline" /><section class=inner>
 
-支持载入色彩方案。为此加入了  <a href="syntax.html#:colorscheme">:colorscheme</a>  命令。
+支持加载色彩方案。为此加入了  <a href="syntax.html#:colorscheme">:colorscheme</a>  命令。
 自动将所有可用的色彩方案加入菜单项。
 现在，在 <a href="options.html#'background'">'background'</a> 或 <a href="term.html#'t_Co'">'t_Co'</a> 改变时，会自动正确地复位色彩。
 `:highlight clear` 可以再次设置缺省的颜色。
@@ -1101,7 +1102,7 @@ g_              转到行内的最后的一个非空白。(Steve Wall)
 <code class="section">Ex 命令: </code>
 
 :sav[eas][!] <code class="special">{file}</code>
-                类似于 `:w file` 和 `:e #`，但不会再次加载文件，也避免了其它的
+                类似于 `:w file` 和 `:e #`，但不会再次加载文件，也避免了其他的
                 副作用。 <a href="editing.html#:saveas">:saveas</a> 
 
 :silent[!] <code class="special">{cmd}</code>
@@ -1231,7 +1232,7 @@ winline()       返回光标所在的窗口行号
 
 
 <code class="section">新增自动命令事件: </code>
-BufWinEnter     缓冲区在窗口显示时触发。在使用模式行之后。可用于载入视图。
+BufWinEnter     缓冲区在窗口显示时触发。在使用模式行之后。可用于加载视图。
 BufWinLeave     缓冲区不再出现于窗口时触发。也在退出 Vim 时触发。可用于保存视
                 图。
 FileChangedRO   在第一次修改只读文件之前触发。可用于文件的刷新。(Scott Graham)
@@ -1360,7 +1361,7 @@ Tingley)
  <a href="change.html#:s">:s</a>  命令的替代字符串中，可用 "\=" 代表表达式的运算结果。在该表达式内部可以用
 submatch() 函数访问子匹配。
 
-执行  <a href="editing.html#:qall">:qall</a>  且其它窗口里正在编辑的缓冲区有修改时，跳转到那个窗口，而不是编辑
+执行  <a href="editing.html#:qall">:qall</a>  且其他窗口里正在编辑的缓冲区有修改时，跳转到那个窗口，而不是编辑
 当前窗口的缓冲区。
 
 文件读/写命令加入 "++enc=" 和 "++ff=" 参数，强制使用给定的 <a href="options.html#'encoding'">'encoding'</a> 或
@@ -1379,8 +1380,8 @@ submatch() 函数访问子匹配。
 - 加入同义词补全，<code class="keystroke">CTRL-X</code> <code class="keystroke">CTRL-T</code>。(Vince Negri)
 - 加入 <a href="options.html#'thesaurus'">'thesaurus'</a> 选项，在同义词补全里代替 <a href="options.html#'dictionary'">'dictionary'</a>。<a href="options.html#'complete'">'complete'</a> 加入
   's' 标志位。
-- 插入模式的 <code class="keystroke">CTRL-X</code> <code class="keystroke">CTRL-L</code> 使用 <a href="options.html#'complete'">'complete'</a> 选项。也会在其它已载入的缓冲区里扫
-  描匹配行。
+- 插入模式的 <code class="keystroke">CTRL-X</code> <code class="keystroke">CTRL-L</code> 使用 <a href="options.html#'complete'">'complete'</a> 选项。也会在其他已加载缓冲区中扫描
+  匹配行。
 - 插入模式用 <code class="keystroke">CTRL-X</code> 或 <code class="keystroke">CTRL-N</code> 补全时也可用 <code class="keystroke">CTRL-R</code>。(Neil Bird)
 - 插入模式补全结束时，会检查来自 <a href="options.html#'cinkeys'">'cinkeys'</a> 或 <a href="options.html#'indentkeys'">'indentkeys'</a> 的单词是否匹配。
 
@@ -1626,7 +1627,7 @@ Macintosh: (Dany St-Amant)
 高亮:
 -  <a href="syntax.html#:highlight">:highlight</a>  列表会用高亮组高亮自身颜色显示  <code class="badlink">xxx</code> 。
 - 加入 xterm 88 色或 256 色支持。使用 ":highlight" 命令所有颜色名时，会考虑实
-  际的的高亮总数。(Steve Wall)
+  际的高亮总数。(Steve Wall)
 -  <a href="syntax.html#:highlight">:highlight</a>  加入 "default" 参数。包含该参数且高亮组已定义时，忽略此命令。所
   有语法文件现在改用 `:hi default ...`，方便用户在 vimrc 文件自行指定颜色。此
   外，不再需要 `if did_xxx_syntax_inits` 进行判断。大大简化了为特定语言使用非
@@ -1739,8 +1740,8 @@ MS-Windows 版本上，如果使用斜杠而不是反斜杠，不会切换到文
 用反斜杠，而用户可以在输入命令时使用斜杠。
 
 修改时间 (时间戳):
-- 如果缓冲区在 Vim 的外部被改变并重新获得焦点，给出对话框，用于用户重新载入文
-  件。现在也适用于 MS-Windows 之外的其它 GUI，以及编译时加入对话框支持的控制
+- 如果缓冲区在 Vim 的外部被改变并重新获得焦点，给出对话框，用于用户重新加载文
+  件。现在也适用于 MS-Windows 之外的其他 GUI，以及编译时加入对话框支持的控制
   台。
 - 检查文件内容以发现它是否确实发生改变，忽仅有时间戳本身被修改的情况 (例如，从
   CVS 检出文件时)。
@@ -1834,7 +1835,7 @@ curwin，而且不使用 w_next 和 w_prev。
 
 configure 对是否可以使用 PTY 的检查做了改进。代码来自 screen 的新近版本。
 
-configure 加入安装 Vim、Ex 和 View 为其它名字的选项 (比如，vim6、ex6 和
+configure 加入安装 Vim、Ex 和 View 为其他名字的选项 (比如，vim6、ex6 和
 view6)。
 
 configure 加入 "--with-global-runtime" 参数。可以指定 <a href="options.html#'runtimepath'">'runtimepath'</a> 使用的缺省
@@ -1882,7 +1883,7 @@ Python。它使用 ActivePerl 5.6.1、ActivePython 2.1.1 和 ActiveTCL 8.3.3
 configure.in 里加入 AC_EXEEXT，在 Cygwin 或 MingW 下检查可执行文件是否需要
 ".exe"，以便在 Makefile 里把 SUFFIX 更名为 EXEEXT。
 
-Win32: 延迟载入 comdlg32.dll 以加快启动。只用于 VC 6。(Vipin Aravind)
+Win32: 延迟加载 comdlg32.dll 以加快启动。只用于 VC 6。(Vipin Aravind)
 
 Win32: 如果用 Borland 编译，允许使用 IME。(Yasuhiro Matsumoto)
 
@@ -2040,7 +2041,7 @@ name. (Zoltan Arpadffy)
 After ":hi Normal ctermbg=black ctermfg=white" and suspending Vim not all
 characters are redrawn with the right background.
 
-When doing "make test" without +eval or +windows feature, many tests failed.
+When doing "make test" without  <a href="various.html#+eval">+eval</a>  or  <a href="various.html#+windows">+windows</a>  feature, many tests failed.
 Now have test1 generate a script to copy the correct output, so that a test
 that doesn't work is skipped.
 
@@ -2463,7 +2464,7 @@ all commands that cause too much recursiveness.
 Removed "Failed to open input method" error message, too many people got this
 when they didn't want to use a XIM.
 
-GUI: When compiled without the +windows feature, the scrollbar would start
+GUI: When compiled without the  <a href="various.html#+windows">+windows</a>  feature, the scrollbar would start
 below line one.
 
 Removed the trick with redefining character class functions from regexp.c.
@@ -2845,7 +2846,7 @@ the Vim window. (Marcin Dalecki)
 Win32 GUI: when setting <a href="options.html#'lines'">'lines'</a> to a huge number, would not compute the
 available space correctly.  Was counting the menu height twice.
 
-Conversion of the docs to HTML didn't handle the line with the +quickfix tag
+Conversion of the docs to HTML didn't handle the line with the  <a href="various.html#+quickfix">+quickfix</a>  tag
 correctly. (Antonio Colombo)
 
 Win32: fname_case() didn't handle multibyte characters correctly. (Yasuhiro
@@ -5712,7 +5713,7 @@ Win32 的 makefile 更加统一，也能用于编译 gvimext.dll。(Dan Sharp)
 溢出)。
 
 即使文档说明的是关键字，"[ <code class="keystroke">CTRL-D</code>" 过去仍使用 <a href="options.html#'isident'">'isident'</a> 寻找匹配。现在改用
-<a href="options.html#'iskeyword'">'iskeyword'</a>。也适用于其它在头文件里搜索宏定义单词的命令，包括  <a href="tagsrch.html#:dsearch">:dsearch</a> 、 <a href="tagsrch.html#[D">[D</a> 
+<a href="options.html#'iskeyword'">'iskeyword'</a>。也适用于其他在头文件里搜索宏定义单词的命令，包括  <a href="tagsrch.html#:dsearch">:dsearch</a> 、 <a href="tagsrch.html#[D">[D</a> 
 和  <a href="tagsrch.html#[d">[d</a> 。
 
 使 <a href="options.html#'keywordprg'">'keywordprg'</a> 成为全局-局部变量。(Christian Robinson)
@@ -5849,7 +5850,7 @@ ex_docmd.c 的部分内容移到了新的 ex_eval.c 源码文件。
 
 在错误窗口里选择项目用于跳转时，尽量选择普通窗口 (非预览窗口) 显示该文件。
 
-支持PostScript 打印若干 8 位编码的文本。(Mike Williams)
+支持 PostScript 打印若干 8 位编码的文本。(Mike Williams)
 
  <a href="builtin.html#inputdialog()">inputdialog()</a>  接受第三个参数，在取消对话框时使用。可以用来区别取消和无输入的
 不同情景。
@@ -9496,7 +9497,7 @@ Patch 6.2f.039
 
 翻译菜单的文件名更加一致。使用 "latin1" 代替 "iso_8859-1" 和 "iso_8859-15"。
 
-发布里删除了 "file_select.vim" 脚本。与 www.vim.org 上可下载的其它脚本相比，并
+发布里删除了 "file_select.vim" 脚本。与 www.vim.org 上可下载的其他脚本相比，并
 不更有用。
 
 "runtime/doc/tags" 文件现在总是 Unix 文件格式。MS-Windows 上过去使用 DOS 文件
@@ -9600,7 +9601,7 @@ Patch 6.2f.039
         cp1250 和 iso8859-2 的斯洛伐克语 (Lubos Celko)
         瑞典语 (Johan Svedberg)
         韩语 (Kee-Won Seo)
-        UTF-8 版本的日语教程 (Yasuhiro Matsumoto) 这是原版，其它日语教程都是由
+        UTF-8 版本的日语教程 (Yasuhiro Matsumoto) 这是原版，其他日语教程都是由
                 它转换而成。
 
 包含了 "russian.txt" 帮助文件。(Vassily Ragosin)

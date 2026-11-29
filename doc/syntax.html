@@ -33,7 +33,7 @@
 </header>
 <article id=outer>
 <section class=inner>
-<b class="vimtag"> <a name="syntax.txt">syntax.txt</a> </b>    适用于 Vim 9.2 版本。  最近更新: 2026年10月
+<b class="vimtag"> <a name="syntax.txt">syntax.txt</a> </b>    适用于 Vim 9.2 版本。  最近更新: 2026年11月
 
 
                   <code class="vim">VIM 参考手册    by Bram Moolenaar</code>
@@ -134,7 +134,7 @@ GUI 正在运行或即将启动时，此命令还会加载  <a href="gui.html#me
 [使用  <a href="intro.html#%3C%3E">&lt;&gt;</a>  记法，按本义输入]
 
 细节:
-":syntax" 命令都是通过执行脚本文件实现的。要了解其完整功能，可察看以下脚本:
+":syntax" 命令都是通过执行脚本文件实现的。要了解其完整功能，可查看以下脚本:
 <code class="section">    命令                文件 </code>
     :syntax enable      $VIMRUNTIME/syntax/syntax.vim
     :syntax on          $VIMRUNTIME/syntax/syntax.vim
@@ -199,7 +199,7 @@ c.vim 文件:
 3. 编写 Vim 脚本，包含自定义高亮命令。C 语法色彩更改示例:
 <code class="example">        highlight cComment ctermfg=Green guifg=Green</code>
 <code class="example"></code>
-4. 将脚本写入 "after/syntax" 目录。文件名必须是语法名加上 ".vim"。C 语法示例:
+4. 将脚本写入 "after/syntax" 目录。文件名须为语法名加上 ".vim"。C 语法示例:
 <code class="example">        :w ~/.vim/after/syntax/c.vim</code>
 <code class="example"></code>
 大功告成。下次编辑 C 文件时，Comment 色彩就会自动调整。甚至无需重启 Vim。
@@ -315,17 +315,17 @@ Vim 仅加载首个找到的语法脚本，前提是该脚本设置了  <code cl
     |   +-  设置  <a href="autocmd.html#Syntax">Syntax</a>  自动命令，以便在设置 <a href="options.html#'syntax'">'syntax'</a> 选项时，自动加载对应的
     |   |   语法文件。 <b class="vimtag"> <a name="synload-1">synload-1</a> </b>
     |   |
-    |   +-  执行  <a href="syntax.html#mysyntaxfile">mysyntaxfile</a>  变量指定的用户可选文件。仅用于兼容 Vim 5.x。
+    |   +-  加载  <code class="badlink">g:mysyntaxfile</code>  变量指定的用户可选脚本。仅用于兼容 Vim 5.x。
     |   |   (<code class="vim">译者注</code>: 与  <a href="syntax.html#mysyntaxfile">mysyntaxfile</a>  不同，后者是新版的推荐机制) <b class="vimtag"> <a name="synload-2">synload-2</a> </b>
     |
-    +-  执行 `:filetype on`，后者内部执行 `:runtime! filetype.vim`，加载所有找
-    |   到的 filetype.vim。因此总会执行 $VIMRUNTIME/filetype.vim。其具体操作
+    +-  执行 `:filetype on`，其内部会执行 `:runtime! filetype.vim`，加载所有找
+    |   到的 filetype.vim。此处总会加载 $VIMRUNTIME/filetype.vim。其具体操作
     |   是:
     |   |
     |   +-  根据后缀注册自动命令，用于设置 <a href="options.html#'filetype'">'filetype'</a> 选项。已知文件类型与文件
     |   |   名的关联在此处建立。 <b class="vimtag"> <a name="synload-3">synload-3</a> </b>
     |   |
-    |   +-  执行 <b class="vimtag"> <a name="myfiletypefile">myfiletypefile</a> </b> 变量指定的用户可选文件。仅用于兼容 Vim 5.x。
+    |   +-  加载 <b class="vimtag"> <a name="myfiletypefile">myfiletypefile</a> </b> 变量指定的用户可选脚本。仅用于兼容 Vim 5.x。
     |   |   <b class="vimtag"> <a name="synload-4">synload-4</a> </b>
     |   |
     |   +-  注册自动命令，用于对未能识别的文件类型执行 scripts.vim 脚本。
@@ -341,16 +341,16 @@ Vim 仅加载首个找到的语法脚本，前提是该脚本设置了  <code cl
 
 打开文件时，Vim 查找相应语法文件的步骤如下:
 
-    载入文件触发 BufReadPost 自动命令。
+    文件加载触发 BufReadPost 自动命令。
     |
-    +-  匹配  <a href="syntax.html#synload-3">synload-3</a>  (已知文件类型) 的一条自动命令或通过  <a href="syntax.html#synload-4">synload-4</a>  (用户
-    |   自定义文件类型) 成功设置文件类型时，相应设置 <a href="options.html#'filetype'">'filetype'</a> 选项。
+    +-  匹配  <a href="syntax.html#synload-3">synload-3</a>  (已知文件类型) 或  <a href="syntax.html#synload-4">synload-4</a>  (用户自定义文件类型) 的
+    |   一条自动命令时，相应设置 <a href="options.html#'filetype'">'filetype'</a> 选项。
     |
-    +-  如果文件类型尚未找到，会触发  <a href="syntax.html#synload-5">synload-5</a>  中的自动命令，在<a href="options.html#'runtimepath'">'runtimepath'</a>
-    |   里搜索 scripts.vim。因此总会执行 $VIMRUNTIME/scripts.vim。其具体操作
-    |   是:
+    +-  如果文件类型尚未找到，触发  <a href="syntax.html#synload-5">synload-5</a>  中注册的自动命令，在
+    |   <a href="options.html#'runtimepath'">'runtimepath'</a> 里搜索并加载 scripts.vim。此处总会执行
+    |   $VIMRUNTIME/scripts.vim。其具体操作是:
     |   |
-    |   +-  执行 <b class="vimtag"> <a name="myscriptsfile">myscriptsfile</a> </b> 变量指定的用户可选文件。仅用于兼容 Vim 5.x。
+    |   +-  加载 <b class="vimtag"> <a name="myscriptsfile">myscriptsfile</a> </b> 变量指定的用户可选脚本。仅用于兼容 Vim 5.x。
     |   |
     |   +-  如果文件类型仍然未知，读取文件内容进行检测，通过相当于
     |       "getline(1) =~ pattern" 的匹配规则识别文件类型，成功时设置
@@ -407,7 +407,7 @@ Unix 外壳上批量转换所有 .c 和 .h 文件的示例:
 
                         对参与   <a href="diff.html#diff">diff</a>  的窗口，除非  <a href="syntax.html#g:html_diff_one_file">g:html_diff_one_file</a>  置
                         位，否则本命令会转换当前标签页里所有参与比较的窗口，
-                        并排放入生成 HTML的一个 <code class="special">&lt;table&gt;</code> 元素内。置位
+                        并排放入生成 HTML 的一个 <code class="special">&lt;table&gt;</code> 元素内。置位
                          <a href="syntax.html#g:html_line_ids">g:html_line_ids</a>  后，可用锚点跳转到指定窗口的指定行，
                         例如 #W1L42 会跳到参与比较的首个窗口第 42 行，而
                         #W3L87 则跳到其中第三个窗口第 87 行。
@@ -420,8 +420,8 @@ Unix 外壳上批量转换所有 .c 和 .h 文件的示例:
 
                                                         <b class="vimtag"> <a name="g:html_diff_one_file">g:html_diff_one_file</a> </b>
 缺省值: 0。
-为 0 时， <a href="syntax.html#:TOhtml">:TOhtml</a>  会转换当前标签页里所有参与比较的窗口，并排放入生成 HTML的一
-个 <code class="special">&lt;table&gt;</code> 元素内。
+为 0 时， <a href="syntax.html#:TOhtml">:TOhtml</a>  会转换当前标签页里所有参与比较的窗口，并排放入生成 HTML 的
+一个 <code class="special">&lt;table&gt;</code> 元素内。
 为 1 时，只转换当前缓冲区。
 示例:
 <code class="example"></code>
@@ -564,7 +564,7 @@ Unix 外壳上批量转换所有 .c 和 .h 文件的示例:
 伪元素显示不可复制文本。此法兼容新旧浏览器数量最广。
 
 为 "none" 时，完全不生成 <code class="special">&lt;input&gt;</code> 元素。只使用伪元素方案，旧浏览器 (尤其是
-Interenet Explorer) 可能依旧复制禁止复制的文本，或使该文本完全消失不见。但这是
+Internet Explorer) 可能依旧复制禁止复制的文本，或使该文本完全消失不见。但这是
 最符合 HTML 标准的方法，生成的标注也更少。
 
                                                            <b class="vimtag"> <a name="g:html_no_invalid">g:html_no_invalid</a> </b>
@@ -577,7 +577,7 @@ Interenet Explorer) 可能依旧复制禁止复制的文本，或使该文本完
 
                                                          <b class="vimtag"> <a name="g:html_hover_unfold">g:html_hover_unfold</a> </b>
 缺省值: 0。
-为 0 时，只能用  <code class="badlink">g:html_dynmaic_folds</code>  设置生成的动态折叠，通过点击折叠栏展开
+为 0 时，只能用  <a href="syntax.html#g:html_dynamic_folds">g:html_dynamic_folds</a>  设置生成的动态折叠，通过点击折叠栏展开
 折叠。
 为 1 时，可通过 CSS 2.0 机制，使鼠标悬浮在折叠提示文本上时自动展开折叠。适用
 Javascript 被禁用的用户查看折叠内容。
@@ -923,6 +923,20 @@ Visual Basic 与 "普通" BASIC 共用扩展名 ".bas"。Vim 会检查文件头�
 <code class="example">   :let g:filetype_bas = "freebasic"</code>
 <code class="example"></code>
 <code class="example"></code>
+BATS                                            <b class="vimtag"> <a name="bats.vim">bats.vim</a> </b> <b class="vimtag"> <a name="ft-bats-syntax">ft-bats-syntax</a> </b>
+
+Bats (Bash Automated Testing System) 文件按照 Bash 文件进行语法高亮 (参见
+ <a href="syntax.html#ft-sh-syntax">ft-sh-syntax</a> ) ，此外还会对以下内容进行额外的高亮处理:
+- @test 行及其测试名；
+- "# bats test_tags=" 和 "# bats file_tags=" 注释；
+- bats-core 提供的命令 (如 run、skip、load 等)。
+
+"@test" 块的主体部分按函数体处理。要启用测试块的语法折叠，开启函数折叠:
+<code class="example">        let g:sh_fold_enabled= 1</code>
+
+关于  <code class="badlink">g:sh_fold_enabled</code>  提供的其他折叠级别，参见  <a href="syntax.html#ft-sh-syntax">ft-sh-syntax</a> 。
+
+
 C                                                       <b class="vimtag"> <a name="c.vim">c.vim</a> </b> <b class="vimtag"> <a name="ft-c-syntax">ft-c-syntax</a> </b>
 
 提供多项可选设置。设置任意值可启用相应选项 (包括零)。例如:
@@ -1826,7 +1840,8 @@ Microsoft 体系也用于定义 COM 接口和调用。
 IDL 语法结构简单，可以分析完整语法，而无需启发式猜测。脚本体积偏大，存在部分重
 复，但功能看来正常可用。
 
-内置部分 Microsft IDL 扩展。其中部分可通过定义  <code class="badlink">g:idl_no_ms_extensions</code>  关闭。
+内置部分 Microsoft IDL 扩展。其中部分可通过定义  <code class="badlink">g:idl_no_ms_extensions</code>  关
+闭。
 
 复杂度更高的扩展可通过定义  <code class="badlink">g:idl_no_extensions</code>  关闭。
 
@@ -1883,7 +1898,7 @@ Java 1.0.2 不支持在小括号内部使用大括号，出现时曾会被标识
 <code class="example">        :let g:java_highlight_generics = 1</code>
 <code class="example"></code>
 Java 1.1 里，函数  <code class="badlink">System.out.println()</code>  和  <code class="badlink">System.err.println()</code>  只应用于调
-试。可在启动文件里加入: 
+试。可在启动文件里加入:
 <code class="example">        :let g:java_highlight_debug = 1</code>
 这会使调试语句主体采用以下高亮
         *Debug          v 调试语句，
@@ -3150,7 +3165,7 @@ Windows+cygwin) 或 "ksh" (POSIX)，增加了推断难度。
 可区分 mksh、ksh88、ksh93、ksh93u、ksh93v 和 ksh2020 不同版本的特性。
 
 无 "#! ..." 一行，且未手动覆盖语法设置时，默认采用 POSIX 外壳语法。报错反馈时
-请勿引用 RFC 或者市场占有率数据 (<code class="vim">译者注</code>: 此处大概指希望使用其它缺省值的用户)
+请勿引用 RFC 或者市场占有率数据 (<code class="vim">译者注</code>: 此处大概指希望使用其他缺省值的用户)
 -- 直接自行选择当前系统的缺省 sh 版本并手动设置相应变量即可。
 
 提供若干级别的基于语法的折叠:
@@ -3860,7 +3875,7 @@ Vim 有三类语法项目:
                                 见  <a href="syntax.html#:syn-keepend">:syn-keepend</a> 。
         <code class="special">{pattern}</code>               匹配文本的搜索模式。见下  <a href="syntax.html#:syn-pattern">:syn-pattern</a> 。
                                 <code class="note">注意</code> 模式可以跨行匹配，多行匹配结果受语法同步
-                                起始位置影响。必需配置同步规则保证正确性。
+                                起始位置影响。必须配置同步规则保证正确性。
 
         示例 (匹配单字符常量):
 <code class="example">  :syntax match Character /'.'/hs=s+1,he=e-1</code>
@@ -4057,7 +4072,7 @@ display                                                 <b class="vimtag"> <a na
 通过仅计算可视文本的语法状态，可加快高亮速度。
 
 "display" 仅适用于满足以下所有条件的匹配项和区域项:
-- 语法项不能跨行。C 示例:  "/*" 注释区域项可跨多行，因此不能使用 "display"。
+- 语法项不能跨行。C 示例: "/*" 注释区域项可跨多行，因此不能使用 "display"。
 - 其内层语法项不能跨行，也不能触发外层区域延续到下一行。
 - 不能改变其外层语法项的范围。C 示例: 匹配预处理指令的语法项内层的 "\\$" 匹配
   项不能使用 "display"，否则会缩短外层预处理指令项的匹配范围。
@@ -4816,9 +4831,11 @@ term=<code class="special">{attr-list}</code>                        <b class="v
         <code class="note">注意</code> 此处指定 "bold" 和使用粗体字体的效果相同。
                                                         <b class="vimtag"> <a name="underline-codes">underline-codes</a> </b>
         "undercurl" 代表波浪下划线 (下曲线)。如果终端不支持，会用 "underline"
-        替代。"undercurl" 和 "strikethrough" 一般仅有 GUI 和部分终端支持，可通
-        过  <a href="syntax.html#highlight-guisp">highlight-guisp</a>  或  <a href="syntax.html#highlight-ctermul">highlight-ctermul</a>  设置下划线颜色。可尝试设置
-        以下终端能力项，开启终端的下曲线支持:
+        替代。"undercurl" 和 "strikethrough" 一般仅有 GUI 和部分终端支持，下划
+        线颜色可通过  <a href="syntax.html#highlight-guisp">highlight-guisp</a>  或  <a href="syntax.html#highlight-ctermul">highlight-ctermul</a>  设置。终端应答指
+        示其支持下曲线时，Vim 会自动设置  <a href="term.html#t_Cs">t_Cs</a>  和  <a href="term.html#t_Ce">t_Ce</a> ，见
+         <a href="builtin.html#terminalprops()">terminalprops()</a> 。否则，可尝试手动设置以下终端能力项，开启终端的下曲
+        线支持:
 <code class="example">            let &amp;t_Cs = "\e[4:3m"</code>
 <code class="example">            let &amp;t_Ce = "\e[4:0m"</code>
 <code class="example"></code>
@@ -4938,8 +4955,8 @@ ctermul=<code class="special">{color-nr}</code>                              <b 
         除  <a href="options.html#g:colors_name">g:colors_name</a>  变量。
 
         一旦更改了 Normal 组的 "ctermfg" 或 "ctermbg"，Vim 在退出时就必须恢复
-        终端的原有颜色，这是通过终端能力项 "op"  <a href="term.html#t_op">t_op</a>  完成的。如果恢复不正常，
-        可在 .vimrc 中手动调整 <a href="term.html#'t_op'">'t_op'</a> 选项。
+        终端的原有颜色，这是通过终端能力项 "op"  <a href="term.html#t_op">t_op</a>  完成的。如果颜色恢复异
+        常，可在 .vimrc 中手动调整 <a href="term.html#'t_op'">'t_op'</a> 选项。
                                                         <b class="vimtag"> <a name="E419">E419</a> </b> <b class="vimtag"> <a name="E420">E420</a> </b> <b class="vimtag"> <a name="E453">E453</a> </b>
         Vim 获取 Normal 组的前景、背景和下划线颜色后，可用 "fg"、"bg" 和 "ul"
         作为对应的颜色别名。仅当 Normal 组颜色设置完成后、和 (<code class="vim">译者注</code>: 或) 在
@@ -5293,7 +5310,7 @@ Tooltip         工具提示的当前字体、背景色和前景色。
 <code class="example"></code>
 (<code class="vim">译者注</code>: 以下信息可从原文推出，仅补充明确
 - 普通链接可相互覆盖，无需 '!'
-- 缺省链接缺省不覆盖已有缺省链接，但可给出 '!' 强制覆盖，但始终不会覆盖普通链接
+- 缺省链接缺省不覆盖已有缺省链接，可给出 '!' 强制覆盖，但始终不会覆盖普通链接
 - `:highlight clear` 会将所有或指定高亮组恢复为缺省链接
 - 缺省高亮 (非链接) 的唯一作用是已有高亮或链接时不覆盖。 <a href="syntax.html#:hi-clear">:hi-clear</a>  不使用
 )
@@ -5328,7 +5345,7 @@ Tooltip         工具提示的当前字体、背景色和前景色。
 <code class="example"></code>
 <code class="example">  :syntax reset</code>
 <code class="example"></code>
-这个名字起的不太好，因为它并不复位任何语法项目，而只复位高亮设置。
+这个名字起得不太好，因为它并不复位任何语法项目，而只复位高亮设置。
 
 不会修改 <a href="options.html#'highlight'">'highlight'</a> 选项所用颜色值。
 
@@ -5513,7 +5530,7 @@ xterm 实际支持的颜色总数。
 [<code class="note">注意</code>: cursorColor 资源用于绕过一个将光标颜色设为最后绘制文本的颜色的旧漏洞。
 新版已修正，但并非所有人都使用新版。]
 
-修改完毕后，可执行以下命令，将新配置即时重新载入 X 资源数据库管理器:
+修改完毕后，可执行以下命令，将新配置即时重新加载 X 资源数据库管理器:
 <code class="example">  xrdb -merge ~/.Xdefaults</code>
 
                                         <b class="vimtag"> <a name="xterm-blink">xterm-blink</a> </b> <b class="vimtag"> <a name="xterm-blinking-cursor">xterm-blinking-cursor</a> </b>
@@ -5590,8 +5607,14 @@ Vim 版本。
                         NAME            语法项名。<code class="note">注意</code> 该字段未必唯一。
                         PATTERN         模式本身。
 
+                                                        <b class="vimtag"> <a name=":syn-performance">:syn-performance</a> </b>
 模式存在大量分支会导致效率变低。建议多使用按本义出现的文本，减少匹配 <code class="emphasis">失败</code> 时的
-可能回溯路径。
+可能回溯路径。例如，分别使用 "ABC" 和 "ADC"，比使用正则表达式 "A[BD]C" 更快。
+如果无法使用按本义出现的文本，则可以在合适的情况下合并正则表达式，减少正则表达
+式的数量，例如将具有共同模式的部分组合在一起，这也有助于提高性能。
+
+遇到大量回溯时，可以使用 "\%#=1" 强制使用旧的回溯式正则表达式引擎。在这种情况
+下，旧引擎通常速度更快。
 
 使用  <code class="badlink">\@&lt;=</code>  和  <code class="badlink">\@&lt;!</code>  零宽反向断言时，建议限定最大回溯长度，避免在当前行和上一
 行所有可能的位置上反复尝试。例如，对按本义出现的文本，可指定字节长度:
