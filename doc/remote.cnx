@@ -1,4 +1,4 @@
-*remote.txt*	适用于 Vim 9.2 版本。  最近更新: 2026年7月
+*remote.txt*	适用于 Vim 9.2 版本。  最近更新: 2026年11月
 
 
 		  VIM 参考手册	by Bram Moolenaar
@@ -193,8 +193,13 @@ gvim 运行 --remote-wait 必须通过以下方法才能正常工作: >
 客户端与服务端内部通过通道完成通信。仅 Unix 系统支持传统通用客户-服务器通信命
 名方式。此时按以下顺序选择可用目录存放套接字:
     1. "$XDG_RUNTIME_DIR/vim"，当环境变量 $XDG_RUNTIME_DIR 存在时。
-    2. "$TMPDIR/vim-[uid]"，其中 "[uid]" 为当前用户 uid。此目录会设置访问权限
-       为 700，即仅本人可读写。未设置 $TMPDIR时，默认使用 "/tmp"。
+    2. "$TMPDIR/vim-$UID"，其中 "$UID" 为当前用户 uid。未设置 $TMPDIR 时，默
+       认使用 "/tmp"。
+
+							*E1589*
+该目录以权限 700 创建。若它已存在，则必须是目录 (而不是符号链接)，归该用户所
+有，且组及其他用户无法访问；否则会报出 E1589，并且不会在那里创建或使用套接字。
+套接字本身以权限 700 创建。
 
 						    *socketserver-name*
 指定服务器 id/名字时，该名可为通用名，也可为绝对或相对路径。以 "/" (绝对路径)
@@ -205,7 +210,8 @@ gvim 运行 --remote-wait 必须通过以下方法才能正常工作: >
 						    *socketserver-address*
 也可使用 |channel-address| 格式创建套接字服务器。地址需加 "channel:" 前缀 (该
 前缀会被自动忽略)。Unix、Windows 均支持，也是 Windows 唯一支持的套接字后端。
-受 |ch_listen()| 限制，TCP 套接字仅支持填写端口号。
+受 |ch_listen()| 限制，TCP 套接字仅支持填写端口号。此时服务器将只监听环回接口
+(localhost)。
 
 名称以 "name:" 开头时，启用老式服务名逻辑，"name:VIM" 等价于 "VIM"。
 
@@ -215,6 +221,13 @@ X11 非 GUI 版本行为一致)。
 如果 Vim 崩溃或异常退出，套接字服务器不会自动删除套接字文件。遗留的套接字文件
 通常不影响使用，因为 Vim 检测到同名套接字名时，会先检查其是否仍对应某个进程，
 如果已失效，会直接重用该名称，无需生成新名称。此段说明仅适用于 Unix。
+
+						    *socketserver-security*
+警告: TCP 套接字服务器没有访问控制机制。同一台计算机上的任何进程 (包括其他用户
+运行的进程) 都可以连接到该端口并发送按键或表达式，从而以运行 Vim 服务器的用户
+身份执行任意命令。仅在可信的单用户环境中才应使用 TCP 地址。在 Unix 系统上，建
+议优先使用套接字路径或名称 (见 |socketserver-name|)，因为这类套接字受文件权限
+保护。
 
 						    *socketserver-differences*
 绝大多数功能与其他客户-服务器通信后端一致。
@@ -227,9 +240,9 @@ X11 非 GUI 版本行为一致)。
 不能当作通信地址使用。
 
 在 Unix 上，|--serverlist| 参数的行为与 X11 相同，但仅检查上述几个公共目录。如
-果套接字使用自定义路径 (即不在 |--serverlist| Vim 进程所用的 $XDG_RUNTIME_DIR
-或 <$TMPDIR 或 /tmp>/vim 下)，则不会被检测到。
-在 MS-Windows 上，|--serverlist|  参数不会输出任何内容。
+果套接字使用自定义路径 (即不在 $XDG_RUNTIME_DIR/vim 或 |--serverlist| Vim 进程
+所用的 $TMPDIR/vim-$UID ($TMPDIR 未设置时后备使用 /tmp/vim-$UID) 下)，则不会被
+检测到。在 MS-Windows 上，|--serverlist|  参数不会输出任何内容。
 
 {仅当编译时开启 |+channel| 特性且在 Unix 或 Windows 平台上，才会自动启用
 |+socketserver| 特性}

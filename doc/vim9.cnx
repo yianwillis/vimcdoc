@@ -1,4 +1,4 @@
-*vim9.txt*	适用于 Vim 9.2 版本。  最近更新: 2026年10月
+*vim9.txt*	适用于 Vim 9.2 版本。  最近更新: 2026年11月
 
 
 		  VIM 参考手册	by Bram Moolenaar
@@ -48,7 +48,7 @@ Vim9 脚本:
 
 1. 什么是 Vim9 脚本？					*Vim9-script*
 
-Vim 脚本随着时间的推移日益庞大，同时还需要保持向后兼容。这意味着，过去做出的一
+Vim 脚本随着时间的推移日益庞大，同时还需要保持向后兼容。这意味着，过去作出的一
 些错误设计决定往往已无法更改，而与 Vi 的兼容性也限制了解决问题的方式。此外，
 Vim 脚本的执行速度较慢，因为每条命令在每次执行时都需要先进行解析。
 
@@ -126,7 +126,7 @@ Vim9 脚本和老式 Vim 脚本可以混用。无需重写旧脚本，它们仍�
 			vim9script
 			def F_1189()
 			  if v:version == 900
-			  # E1189: 不能将 :legacy 用于此命令： endif
+			  # E1189: 不能将 :legacy 用于此命令：endif
 			  legacy endif
 			enddef
 			F_1189()
@@ -176,7 +176,7 @@ Vim9 脚本和老式 Vim 脚本可以混用。无需重写旧脚本，它们仍�
 - 函数声明需要给出参数类型与返回值类型:
 >vim9
 	vim9script
-	def Cubed(n: float): string  # float 类型入参, 返回 string 类型
+	def Cubed(n: float): string  # float 类型入参，返回 string 类型
 	  return $"\n{n} 立方是 {n->pow(3)}"
 	enddef
 	echo Cubed(input("输入浮点数，计算立方: ")->str2float())
@@ -213,12 +213,13 @@ Vim9 脚本和老式 Vim 脚本可以混用。无需重写旧脚本，它们仍�
 						*vim9-no-shorten* *E1065*
 - 大量命令禁止简写，使用其简写形式会报 E1065，具体来说，以下命令必须写全名:
 
-  - 流程控制: `:break`、`:catch`、`:continue`、`:else`、`:elseif`、`:endfor`、
-    `:endif`、`:endtry`、`:endwhile`、`:finally`、`:finish`、`:return`、
-    `:throw`、`:while`
-  - 声明关键字: `:abstract`、`:class`、`:const`、`:def`、`:endclass`、
-    `:enddef`、`:endenum`、`:endinterface`、`:enum`、`:export`、`:final`、
-    `:import`、`:interface`、`:public`、`:static`、`:this`、`:type`、`:var`
+  - 流程控制: `:break`、`:catch`、`:continue`、`:else`、
+    `:elseif`、`:endfor`、`:endif`、`:endtry`、`:endwhile`、`:finally`、
+    `:finish`、`:return`、`:throw`、`:while`
+  - 声明关键字: `:abstract`、`:class`、`:const`、`:def`、
+    `:endclass`、`:enddef`、`:endenum`、`:endinterface`、`:enum`、`:export`、
+    `:final`、`:import`、`:interface`、`:public`、`:static`、`:this`、
+    `:type`、`:var`
 
 - `:final` 不能用作 `:finally` 的简写。因为 Vim9 中 |:final| 是关键字；单独使
   用 |:final| 会列出全部变量，等同于在老式脚本中单独使用 |:let|。
@@ -287,17 +288,19 @@ Vim9 脚本和老式 Vim 脚本可以混用。无需重写旧脚本，它们仍�
 
 读取脚本时，Vim 在读到 `vim9script` 指令前，无法判断这是 |Vim9| 脚本。因此，在
 该指令之前，注释必须沿用使用双引号的老式语法:
->vim9
+>vim9mix
 	" vim9script 前沿用老式 Vim 脚本注释
 	vim9script
 	# Vim9 脚本注释
 <
-这种写法观感不佳 (语法高亮也不会把开头的老式注释命令用注释高亮组高亮)。推荐将
-`vim9script` 放在首行:
+这种写法可能有些古怪。推荐将所有注释放在 `vim9script` 之后，代码会更加整洁:
 >vim9
 	vim9script
-	# Vim9 脚本注释
+	# 所有注释
 <
+	注意 在 |vim9-mix| 所述的混合使用场景中，无法避免使用老式 Vim 脚本注
+	释。
+
 老式 Vim 脚本中，# 还用于代表轮换文件名。Vim9 脚本必须改用 %%。原本代表全部参
 数的 ## 则必须改用 %%%。参见 |c_%%| 与 |c_%%%#|。
 
@@ -463,7 +466,7 @@ Vim9 脚本不再使用字典函数，可选用以下几种方案:
 	var n1: any
 	echo n1->typename()	# number
 	n1 ..= 'zero'
-	echo n1			# 0zero (即缺省值 0 拼接字符串 "zero")
+	echo n1			# 0zero (即缺省值 0 拼接字符串 "zero")
 	echo n1->typename()	# string
 	n1 = true
 	echo n1->typename()	# bool
@@ -557,9 +560,9 @@ Vim9 脚本不再使用字典函数，可选用以下几种方案:
 	数量必须匹配)。因此 "(val)" 应写成 "(_, val)"，下文会说明。
 
 						*vim9-ignored-argument*
-下划线 ("_") 可用作占位参数，代表该参数应被忽略。常在回调中，因为需要补齐参数
-数量，但不需要使用该参数时使用。例如 |map()| 处理列表时，会传入列表索引与值两
-个参数。下例先忽略索引，再忽略值:
+下划线 ("_") 可用作占位参数，代表该参数应被忽略。常在回调中使用，回调经常不需
+要实际使用全部参数，但所有参数又必须补齐。示例，通过 |map()| 处理列表时，会向
+回调传入列表索引与值两个参数。下例先忽略索引，再忽略值:
 >vim9
 	vim9script
 	final nl: list<number> = [1, 2, 4, 8]
@@ -798,6 +801,8 @@ MyList 追加一个 9:
 	var MyList: list<number> = !exists('MyList') ? [9] : MyList->add(9)
 	echo MyList
 <
+在此类脚本中，|:type| 会像变量声明一样，再次定义该类型别名。
+
 适合搭配 |:finish| 在重新加载时提前退出的脚本。例如，缓冲区局部选项可绑定函
 数，该函数只需定义一次:
 >vim9
@@ -900,7 +905,7 @@ MyList 追加一个 9:
 	Func()
 	echo $"可见: 仅{s}"		# f 和 b: 在:def 函数外部不可见
 <
-	备注: 判断变量是否存在存在一些限制，参见 |vim9-exists()|。
+	备注: 判断变量是否存在有一些限制，参见 |vim9-exists()|。
 							*vim9-block*
 变量仅在其被定义的代码块内可见，包含嵌套的子块。代码块结束后变量就无法访问，尝
 试使用会报 E121。例如，要有意从后续代码 "隔离" 变量，可以利用代码块，使该变量
@@ -1107,9 +1112,14 @@ Vim9 脚本不允许使用 |:let|，尝试使用会报 |E1226|。
 <
 使用 `:var` 声明以下对象会报错:
 - 全局、缓冲区、标签页、窗口变量
+- 环境变量
 - 选项，或
 - 寄存器。
 示例:
+							*E1000*  >vim9
+	vim9script
+	var $X = 1  # E1000: Cannot declare an environment variable: $X
+<
 							*E1016*  >vim9
 	vim9script
 	var t:err = 'err'  # E1016: 不能声明 标签页 变量：t:err
@@ -1431,7 +1441,7 @@ final 声明的变量可修改其值；同时展示不带初始值的 final 声�
 	{a: 1, b: 2}->string()->Pop()		# {'a': 1, 'b': 2}
 	(8, 9)->typename()->Pop()		# tuple<number, number>
 	'单引号 ''字符串'''->Pop()		# 单引号 '字符串'
-	"双引号 \"字符串\""->Pop()		# 双引号 "字符串"
+	"双引号 \"字符串\""->Pop()		# 双引号 "字符串"
 	(85 >> 1 == 42)->string()->Pop()	# true
 	# 下面代码触发 E260:  -> 后面缺少名称
 	b:list->add('3')->
@@ -2073,7 +2083,7 @@ Vim9 脚本强制规范空白字符的使用。例如变量赋值的 "=" 前后�
 	echo mylist[1 : 2] # [8, 9]
 	echo mylist[: 1]   # [7, 8]
 	echo mylist[2 :]   # [9]
-	echo mylist[1:2]   # E1004: ':' 的前后需要空白  
+	echo mylist[1:2]   # E1004: ':' 的前后需要空白
 <
 							*E1069*
 - 变量名加冒号 ":" 后接类型声明时，":" 后要有空白:
@@ -2084,7 +2094,7 @@ Vim9 脚本强制规范空白字符的使用。例如变量赋值的 "=" 前后�
 <
 - 注释起始的 '#' 前要有空白。缺少空白会触发 |E121| 或 |E488| 等错误:
 >vim9
-	vim9cmd echo 'No'# E121: 未定义的变量: #
+	vim9cmd echo 'No'# E121: 未定义的变量: #
 	vim9cmd var f: number = 99# E488: 多余的尾部字符：#
 <
 以下场景不允许使用空白字符:
@@ -2099,13 +2109,13 @@ Vim9 脚本强制规范空白字符的使用。例如变量赋值的 "=" 前后�
 >vim9
 	vim9script
 	def F1068(arg: string , arg2: bool): void
-	  # E1068: ',' 前不允许有空白： , arg2: bool): void
+	  # E1068: ',' 前不允许有空白：, arg2: bool): void
 	enddef
 <
 - 泛型函数声明中的 "<" 或 "(" 前不能有空白:
 >vim9
 	vim9script
-	def F1068<T> (): T  # E1068: '(' 前不允许有空白： (): T
+	def F1068<T> (): T  # E1068: '(' 前不允许有空白：(): T
 	enddef
 	F1068()
 <							*E1074*
@@ -2298,7 +2308,7 @@ JavaScript 也使用这种语法，采用 {} 形式表示字典常量被认为�
 >vim9
 	vim9script
 	var dict = {09: '09 为常量 "09"', [09]: '[09] 会求值为 "9"'}
-	echo dict['09']		# '09 为常量 "09"'
+	echo dict['09']		# '09 为常量 "09"'
 	echo dict['9']		# '[09] 会求值为 "9"'
 <							*E1139*
 如果 [] 内的键非法，会触发 E1139 等错误，例如:
@@ -2689,8 +2699,8 @@ Vim9 脚本中 "if []" 同样为假)。JavaScript 行为也类似，但空对象
 – 类型转换与异常 ~
 							*vim9-!*
 逻辑非运算符 "!" (|expr-!|) 用于取反，大部分类型使用不会报错 (以下类型例外:
-class 报 |E1405|、enum 报 |E1421|、typealias 报 |E1403|)，运算结果永远是布尔值。
-下例对所有准假值取反，全部得到 "true":
+class 报 |E1405|、enum 报 |E1421|、typealias 报 |E1403|)，运算结果永远是布尔
+值。下例对所有准假值取反，全部得到 "true":
 >vim9
 	vim9script
 	echo [!0, !'', !null_function, ![], !{}, !0.0, !false,
@@ -2841,7 +2851,7 @@ null_tuple	|v:t_tuple|	tuple<any>		()
 >vim9
 	vim9script
 	echo $'{v:none} 没有 "none" 等价形式，但'
-	echo $'"v:true" 在字符串中的的字符串形式为 "{v:true}"，而'
+	echo $'"v:true" 在字符串中的字符串形式为 "{v:true}"，而'
 	echo 'Q: "v:false" 和 "false" 是否可以互换？'
 	echo $'A: {v:false == false}'
 <
@@ -2938,7 +2948,7 @@ Ex 命令范围通常需要加冒号前缀:
 	:%g/9.7
 	# 1000 (随后在消息窗口输出所有包含 '9.7' 的行)
 	% g / 9.7
-	# E1050: 范围前需要有冒号： % g / 9.7
+	# E1050: 范围前需要有冒号：% g / 9.7
 <
 - 老式 Vim 脚本中，开头单引号代表跳转到位置标记 (|'|) ；Vim9 脚本中，单引号为
   字符串起始符，否则触发 |E115|:
@@ -2980,13 +2990,13 @@ Vim9 脚本中部分 Ex 命令容易和赋值语法混淆:
 	vim9script
 	g:let = 9
 	echo g:let  # 9
-	:g:let = 9  # E1241: 不支持的分隔符： :let = 9
+	:g:let = 9  # E1241: 不支持的分隔符：:let = 9
 <
 为了区分 `:global` 或 `:substitute` 命令与表达式或赋值语句，当命令简写为单个字
 符时，不能使用 '-'、'.'、':' 作为定界符。以 `:g` 为例:
 >vim9
-	vim9cmd g-pattern-cmd	# E1241: 不支持的分隔符： -pattern-cm…
-	vim9cmd g:pattern:cmd	# E1069: ':' 后要求有空白： :cmd…
+	vim9cmd g-pattern-cmd	# E1241: 不支持的分隔符：-pattern-cm…
+	vim9cmd g:pattern:cmd	# E1069: ':' 后要求有空白：:cmd…
 	vim9cmd g.pattern.cmd	# E121: 未定义的变量: g
 <
 同时命令和定界符之间不能有空格，这点和老式 Vim 脚本不同。示例:
@@ -2999,7 +3009,7 @@ Vim9 脚本中部分 Ex 命令容易和赋值语法混淆:
 <
 |:def| 定义的函数会整体编译，无论代码路径是否会执行，编译阶段就会捕获全部语法
 与类型错误。老式 |:function| 没有静态类型检查，类型问题只会在代码实际运行时暴
-露。下面老式 Vim 脚本的 `:funciton` 会返回 "yes" (除非是极罕见的情况，在 z/OS
+露。下面老式 Vim 脚本的 `:function` 会返回 "yes" (除非是极罕见的情况，在 z/OS
 UNIX 环境加载):
 >vim9
 	vim9script
@@ -3314,9 +3324,7 @@ https://github.com/lacygoill/wiki/blob/master/vim/vim9.md
    他函数中) 影响。同理，在老式 Vim 脚本的脚本顶层作用域内，"s:" 也为必需。
 2. 在 Vim9 脚本中，`:def` 函数内部使用 "s:" 都会报 |E1268|，不受函数外层上下文
    影响。Vim9 脚本顶层作用域内使用 "s:" 同样触发 E1268。
-3. 在老式 Vim 脚本的 `:def` 函数内，"s:" 可选，不受函数外层上下文影响。`:def`
-   函数不能新建脚本局部变量，已编译函数内如果为尚不存在的脚本局部变量赋值，会
-   报 |E1089|。
+3. 在老式 Vim 脚本的 `:def` 函数内，"s:" 可选，不受函数外层上下文影响。
 
 下面三段脚本演示这三条规则:
 >vim
@@ -3373,7 +3381,7 @@ https://github.com/lacygoill/wiki/blob/master/vim/vim9.md
 	    echo $"MyVar = {MyVar}"	# MyVar = 1
 	  endif
 	  if exists('MyVar2')		# 运行时求值
-	    # 下行会报 E1001: 找不到变量： MyVar2
+	    # 下行会报 E1001: 找不到变量：MyVar2
 	    # echo MyVar2
 	  else
 	    echo "MyVar2 在运行时不存在"
@@ -3707,7 +3715,7 @@ https://github.com/lacygoill/wiki/blob/master/vim/vim9.md
 	  try
 	    echo NoReturnValue()
 	  catch
-	    echo v:exception  # E1186: 表达式不产生值： NoReturnValue()
+	    echo v:exception  # E1186: 表达式不产生值：NoReturnValue()
 	  endtry
 	endtry
 <					*E1008* *E1009* *E1010* *E1012*
@@ -3719,6 +3727,10 @@ E1012:
 	vim9cmd var l_1010: list<invalidtype>
 	vim9cmd var l_1012: list<number> = ['42']
 <
+							*E1439*
+类型不能嵌套得过深。例如，"list<list<...>>" 类型嵌套超过 1000 层时会报错。通过
+类型别名形成的嵌套也计入层数。
+
 Vim 没有数组类型，使用列表或元组类型代替。这些类型也可使用字面量 (常量)。下例
 中，[5, 6] 为列表常量，(7, ) 为元组常量。回显的列表也是列表常量:
 >vim9
@@ -4201,13 +4213,10 @@ Vim9 脚本中的脚本局部变量会进行类型检查，包含在老式函数
 	final de = {}
 	echo de->extend(da)->string()
 <
-另外，虽然元组本身只读，但可通过 "any" 或空元组实现能接受多种类型的元组连接操
-作:
+另外，虽然元组本身只读，但可通过空元组实现能接受多种类型的元组连接操作 (而可变
+元组只能与相同类型的元组拼接，见 |E1540|):
 >vim9
 	vim9script
-	var t_any: tuple<...list<any>> = (3, '2')
-	t_any = t_any + (true, )
-	echo t_any
 	var t_dec_empty = ()
 	t_dec_empty = t_dec_empty + (3, '2', true)
 	echo t_dec_empty
@@ -4698,7 +4707,7 @@ null_<type>。这是因为，Vim9 脚本里，虽然 null_<type> == `null`，但
 	echo s == null		# true (可能意想不到)
 	echo s is null		# false (并非同一实例)
 <
-其它容器类型的行为则有所不同，用 'is' 和相应的 null_<type> 比较时，会返回
+其他容器类型的行为则有所不同，用 'is' 和相应的 null_<type> 比较时，会返回
 `false`:
 >vim9
 	vim9script
@@ -4845,6 +4854,17 @@ null_<type>。这是因为，Vim9 脚本里，虽然 null_<type> == `null`，但
 	enddef
 	# E1041: 重定义脚本项目："E"
 <
+与类型参数同名、但在泛型函数之后定义的项 (例如类型别名或类)，不会改变该类型参
+数在函数中的含义:
+>vim9
+	vim9script
+	def Id<T>(x: T): T
+	  var y: T = x
+	  return y
+	enddef
+	type T = string
+	echo Id<number>(3)	# 3
+<
 
 调用泛型函数~
 							*generic-function-call*
@@ -4899,6 +4919,7 @@ null_<type>。这是因为，Vim9 脚本里，虽然 null_<type> == `null`，但
 	enddef
 	Outer()
 <
+嵌套泛型函数也可以递归调用，并可在闭包 (如匿名表达式或其他嵌套函数) 中使用。
 
 使用类型变量作为类型参数 ~
 
@@ -4956,6 +4977,9 @@ Vim9 类方法可为泛型函数:
 							*E1432* *E1433* *E1434*
 基类中的泛型类方法可以由子类的泛型方法重载。两者的类型变量数量必须一致。而已具
 体化的类方法不能由泛型方法重载，反之亦然。
+							*E1438*
+实现接口方法的方法，其类型变量的数量必须与接口方法相同。泛型方法不能实现普通方
+法，反之亦然。
 
 
 泛型函数引用~
@@ -5049,7 +5073,7 @@ Vim9 脚本中仍然可用全局 (`g:`)、缓冲区 (`b:`)、窗口 (`w:`) 和�
 
 							*vim9-mix*
 有一种方法能在单个脚本文件中同时兼容老式 Vim 语法与 Vim9 语法:
->vim9
+>vim9mix
 	" 这里写_老式 Vim 脚本_注释
 	if !has('vim9script')
 	   " _老式 Vim 脚本_ 注释和命令写在这里
@@ -5068,7 +5092,7 @@ Vim9 脚本中仍然可用全局 (`g:`)、缓冲区 (`b:`)、窗口 (`w:`) 和�
 900 (因为 "has('vim9script')" 在 Vim 8.2 补丁 3965 中就返回 `v:true`)。有时需
 要限定更高补丁版本。例如要使用元组功能 (Vim 9.1 补丁 1232 引入)，判断条件应写
 成:
->vim9
+>vim9mix
 	if !has('patch-9.1.1232')
 	  echowindow $"Fail: Vim 没有补丁 9.1.1232"
 	  finish
@@ -5144,8 +5168,8 @@ Vim9 脚本中仍然可用全局 (`g:`)、缓冲区 (`b:`)、窗口 (`w:`) 和�
 							*E1053* *E1071*
 如果文件不存在或者文件名非法，报错:
 >vim9
-	vim9cmd import 'e1053.vim'  # E1053: 无法导入 "e1053.vim"
-	vim9cmd import false  # E1071: 对 :import 无效的字符串： false
+	vim9cmd import 'e1053.vim'  # E1053: 无法导入 "e1053.vim"
+	vim9cmd import false  # E1071: 对 :import 无效的字符串：false
 <
 							*:import-as*
 当文件名很长、存在歧义 (例如在不同目录下的同名文件)、或希望自定义命名结构时，
@@ -5202,21 +5226,21 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 >vim9
 	vim9script
 	import $'{$VIMRUNTIME}/autoload/ccomplete.vim' as i-cc
-	# E1047: 导入中语法错误： i-cc
+	# E1047: 导入中语法错误：i-cc
 <
 							*E1048*
 - 访问导入脚本中不存在的成员:
 >vim9
 	vim9script
 	import $'{$VIMRUNTIME}/autoload/ccomplete.vim' as i_cc
-	echo i_cc.absent_item  # E1048: 脚本中找不到项目： absent_item
+	echo i_cc.absent_item  # E1048: 脚本中找不到项目：absent_item
 <
 							*E1049*
 - 访问导入脚本中已声明、但未导出的成员:
 >vim9
 	vim9script
 	import $'{$VIMRUNTIME}/autoload/ccomplete.vim' as i_cc
-	echo i_cc.prepended  # E1049: 脚本中未导出项目： prepended
+	echo i_cc.prepended  # E1049: 脚本中未导出项目：prepended
 <
 							*E1060*
 使用导入命名空间时，`.` 与成员名必须连续，`.` 前后都不能有空格或换行:
@@ -5225,7 +5249,7 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 >vim9
 	vim9script
 	import $'{$VIMRUNTIME}/autoload/ccomplete.vim' as i_cc
-	echo i_cc .GetPath()	# E1060: 在名字后面预期点号： i_cc .Get...
+	echo i_cc .GetPath()	# E1060: 在名字后面预期点号：i_cc .Get...
 <
 							*E1088*
 - 导入脚本尝试导入自身:
@@ -5249,7 +5273,7 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 	vim9script
 	const TMP: string = tempname()
 	['vim9script']->writefile(TMP)
-	import TMP  # E1257: 导入的脚本必须使用 "as" 或以 .vim结尾： …
+	import TMP  # E1257: 导入的脚本必须使用 "as" 或以 .vim结尾：…
 <
 							*E1258*
 - 导入名后没有 '.':
@@ -5259,7 +5283,7 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 	def F1258(): void
 	  i_cc =
 	enddef
-	defcompile  # E1258: 导入名后没有 '.'： i_cc =
+	defcompile  # E1258: 导入名后没有 '.'：i_cc =
 <
 							*E1259*
 - 导入名后缺失成员名:
@@ -5269,7 +5293,7 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 	def F1259(): void
 	  i_cc.8 = 0
 	enddef
-	defcompile  # E1259: 导入名后缺少名称： i_cc.8 = 0
+	defcompile  # E1259: 导入名后缺少名称：i_cc.8 = 0
 <
 							*E1260*
 - 尝试对导入成员执行 `:unlet`:
@@ -5278,7 +5302,7 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 	const TMP: string = tempname()
 	['vim9script', 'export var b: bool']->writefile(TMP)
 	import TMP as e_unlet
-	unlet e_unlet.b  # E1260: 无法 unlet 导入项： b
+	unlet e_unlet.b  # E1260: 无法 unlet 导入项：b
 <
 							*E1261*
 - 导入文件名为 ".vim"，且未使用 "as"。脚本会在系统临时目录生成名为 ".vim" 的临
@@ -5298,7 +5322,7 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 	vim9script
 	import $'{$VIMRUNTIME}/autoload/ccomplete.vim' as i_cc1
 	import $'{$VIMRUNTIME}/autoload/ccomplete.vim' as i_cc2
-	# E1262: 不能导入相同的脚本两次： .../ccomplete.vim
+	# E1262: 不能导入相同的脚本两次：.../ccomplete.vim
 <
 							*import-map*
 Vim9 脚本从另一个脚本导入函数时，可用 |<SID>| 前缀在映射里引用导入函数: >
@@ -5339,7 +5363,7 @@ Vim9 脚本从另一个脚本导入函数时，可用 |<SID>| 前缀在映射里
 		\ 'endfunction'], s:tmp)
 	imp s:tmp as iLegacy
 	echo s:iLegacy.L()	|" 回显 'Vim9 脚本导出的 :function 函数'
-	echo s:iLegacy		|" E1060: 在名字后面预期点号： s:iLegacy
+	echo s:iLegacy		|" E1060: 在名字后面预期点号：s:iLegacy
 <
 上述限制同样影响老式映射上下文里 |<SID>| 的使用。|<SID>| 仅可作为函数前缀，_不
 能 _用于命名空间本身，因此无法用它限定脚本局部命名空间内的函数。此时应改用
@@ -5401,7 +5425,7 @@ Vim9 脚本从另一个脚本导入函数时，可用 |<SID>| 前缀在映射里
 `:def` 函数被调用时才加载。这意味着参数和返回类型检查会推迟到运行时。如果直接
 用带 '#' 的全名引用，则_会_立即加载自动加载脚本。
 
-注意不要意外引用自动加载脚本成员，触发自动载入脚本的加载。例如，为接收函数名的
+注意不要意外引用自动加载脚本成员，触发自动加载脚本的加载。例如，为接收函数名的
 选项赋值，要使用字符串而非函数引用: >
 	import autoload 'qftf.vim'
 	&quickfixtextfunc = 'qftf.Func'  # _不加载_自动加载脚本
@@ -5504,7 +5528,7 @@ TypeScript 本身比较复杂，有其历史渊源，各有优缺点。想了解
 设计。Vim9 会尽量避开这些设计。
 
 具体来说，Vim9 特意不采用 TypeScript 的以下设计:
-- TypeSript 重载 "+"，同时用于加法和字符串拼接: 这和老式 Vim 脚本冲突，极易引
+- TypeScript 重载 "+"，同时用于加法和字符串拼接: 这和老式 Vim 脚本冲突，极易引
   发错误。因此 Vim9 沿用 ".." 做字符串拼接，Lua 也使用同样写法。此写法也支持更
   多类型自动转字符串。
 - TypeScript 可用 '99 || "yes"' 这类表达式作为条件，但不能将求值结果赋值给布尔
@@ -5591,7 +5615,7 @@ Vim9 启用更严格的类型检查规避这类错误。在 `:if`` 命令、`||`
 中，仅接受布尔类的值:
 	真值: `true`、`v:true`、`1`、`0 < 9`
 	假值: `false`、`v:false`、`0`、`0 > 9`
-注意数值零为假，数值一为真。相比大多数语言更宽松。做出这个取舍是因为大量内置函
+注意数值零为假，数值一为真。相比大多数语言更宽松。作出这个取舍是因为大量内置函
 数返回这类数值，改动会得不偿失。经过实践验证，这套规则运行良好。
 
 任意类型的值想转为布尔型，可用 `!!` 运算符 (参见 |vim9-!!|):

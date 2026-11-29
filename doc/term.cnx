@@ -1,4 +1,4 @@
-*term.txt*	适用于 Vim 9.2 版本。  最近更新: 2026年10月
+*term.txt*	适用于 Vim 9.2 版本。  最近更新: 2026年11月
 
 
 		  VIM 参考手册	by Bram Moolenaar
@@ -40,7 +40,7 @@ Unix 系统使用 terminfo 数据库或者 termcap 文件。文档中统一称�
 					*builtin-terms* *builtin_terms*
 Vim 自带若干内置终端。从 9.0.0280 补丁开始，各 Vim 版本的内置终端已经统一。
 非 GUI 环境下执行 `:set term=xxx` 时，报错信息会列出全部可用内置终端。另见
-|+builtin_terms|。
+|++builtin_terms|。
 
 编译包含 termcap 支持时，Vim 会同时从外部 termcap 文件和内置 termcap 读取终端
 序列。所用终端名两者都有对应条目时，两者都会使用。使用顺序取决于 'ttybuiltin'
@@ -236,7 +236,7 @@ Shift 组合分别指定，终端能力项识别特殊序列后缀: ";*X"。"X" 
 	   execute "set <xLeft>=\<Esc>[@;*D"
 	endif
 <							*xterm-scroll-region*
-Sun 及其他平台上 xterm 缺省终端能力项不含滚动区域定义。可在 /etc/termpcap 的
+Sun 及其他平台上 xterm 缺省终端能力项不含滚动区域定义。可在 /etc/termcap 的
 xterm 段添加 ":cs=\E[%i%d;%dr:"，即可正常工作。
 
 							*xterm-end-home-keys*
@@ -311,7 +311,7 @@ kitty 为何将 $TERM 设为 "xterm-kitty" 原因不明，该终端并不真正�
 可通过设置适当选项单独修改各个控制字符串。示例: >
 	:set t_ce=^V^[[K	(CTRL-V、<Esc>、[、K)
 
-以下列出所有终端选项。选项名后两个字符对应终端能力项代码。仅有一项代码是必需:
+以下列出所有终端选项。选项名后两个字符对应终端能力项代码。仅有一项是必需的:
 光标移动，'t_cm'。
 
 't_da'、't_db'、't_ms'、't_xs'、't_xn'、't_xo' (译者注: 还有 't_ut') 选项为终
@@ -399,7 +399,7 @@ Vim 新增 (无对应标准代码):
 	t_XM	打开/关闭鼠标报告。见 |mouse-reporting|	*t_XM* *'t_XM'*
 	t_RK	查询终端键盘协议状态；在 |t_TI| 后发送	*t_RK* *'t_RK'*
 							*t_u7* *'t_u7'*
-	t_u7	查询光标位置 (用于 xterm)，见 'ambiwidth'，值存于 |v:term7resp|
+	t_u7	查询 xterm 所用光标位置，见 'ambiwidth'，值存于 |v:termu7resp|
 	t_RF	查询终端前景色，值存于 |v:termrfgresp|	*t_RF* *'t_RF'*
 	t_RB	查询终端背景色，值存于 |v:termrbgresp|	*t_RB* *'t_RB'*
 	t_8f	设置终端前景色 RGB |xterm-true-color|	*t_8f* *'t_8f'*
@@ -596,13 +596,16 @@ https://gist.github.com/XVilka/8346728。
 于大多数终端。如果不合适，可手动设置。缺省值分别是: >
 	 let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
 	 let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
-	 let &t_8u = "\<Esc>[58;2;%lu;%lu;%lum"
+	 let &t_8u = "\<Esc>[58;2::%lu;%lu;%lum"
 
-部分终端接受另一种相似格式: 分号被替换为冒号，数值 2 后需要额外加上冒号 (该格
-式符合 ISO 8613-6 标准，但支持不广泛): >
+部分终端接受 |t_8f| 和 |t_8b| 的另一种相似格式: 分号被替换为冒号，数值 2 后需
+要额外加上冒号 (该格式符合 ISO 8613-6 标准，但支持不广泛): >
 	 let &t_8f = "\<Esc>[38:2::%lu:%lu:%lum"
 	 let &t_8b = "\<Esc>[48:2::%lu:%lu:%lum"
-	 let &t_8u = "\<Esc>[58:2::%lu:%lu:%lum"
+
+下划线与波浪下划线 (|t_8u| 和 |t_AU|) 的颜色总是使用冒号形式。支持下划线颜色的
+终端应当接受它，有些甚至要求如此。在不支持下划线颜色的终端 (例如 xterm) 中，下
+划线沿用文本颜色，其他属性也保持原样。
 
 这些选项是 printf 格式字符串，会调用 |printf()| (实际使用底层 C 同名函数，因此
 使用 `l` 修饰符)，传入相应 t_ 选项字符串与三个取值范围在 0 到 255 (含) 的无符
