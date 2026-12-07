@@ -1,4 +1,4 @@
-*vim9class.txt*	适用于 Vim 9.2 版本。  最近更新: 2026年7月
+*vim9class.txt*	适用于 Vim 9.2 版本。  最近更新: 2026年12月
 
 
 		  VIM 参考手册	by Bram Moolenaar
@@ -855,15 +855,22 @@ new 开头的额外构造函数，也会自动生成缺省构造函数。
     endenum
 <
 						*enumvalue* *E1422* *E1428*
-枚举值间以逗号分隔。一行可列出多个枚举值。最后一个枚举值后不应加逗号。枚举值不
-能重复。
+枚举值间以逗号分隔。一行可列出多个枚举值。枚举值可后跟注释。最后一个枚举值后不
+应加逗号，除非之后紧跟 `endenum`。枚举值不能重复。
+
+枚举定义中，枚举值必须在变量和方法定义前先列举。接受无任何值的枚举类型，其
+"values" 列表为空 (见 |enum-values|): >
+
+    enum Empty
+    endenum
+<
 
 可用枚举名后跟值名访问枚举值: >
 
     var a: Color = Color.Blue
 <
 枚举是一种特殊的类，每个枚举值相当于类的一个实例。但不能用常规 |new()| 方法手
-动创建枚举实例。
+动创建枚举实例，否则 (如使用 "Color.new()") 会报错 |E1325|。
 
 枚举只能在 |Vim9| 脚本文件中定义。			*E1414*
 枚举不能在函数内部定义。				*E1435*
@@ -872,7 +879,7 @@ new 开头的额外构造函数，也会自动生成缺省构造函数。
 枚举名首字母必须大写。枚举值名首字母大小写均可。
 
 							*E1416*
-枚举可实现接口，但不能扩展类: >
+枚举可实现接口，但不能扩展类或另一枚举: >
 
     enum MyEnum implements MyIntf
 	Value1,
@@ -882,9 +889,30 @@ new 开头的额外构造函数，也会自动生成缺省构造函数。
 	enddef
     endenum
 <
+定义后，枚举值可在期待该接口类型之处使用。类不能扩展枚举，否则报错 |E1354|。
+
 							*enum-constructor*
-枚举中的枚举值对象内部通过 |new()| 方法构造。传入构造函数的参数可在枚举值名后
-传入，形式类似函数调用。缺省构造函数不带参数。
+枚举中的枚举值对象在内部和其他对象一样，通过 |new()| 方法构造。传入构造函数的
+参数可在枚举值名后传入，形式类似函数调用。缺省构造函数为每个对象变量提供一个可
+选参数，见 |default-constructor|。"name" 和 "ordinal" 对象变量 (见 |enum-name|
+和 |enum-ordinal|) 在构造函数调用时已经设置。
+
+枚举的构造函数可以是泛型函数，见 |generic-functions|。此时，类型参数在枚举值名
+之后指定: >
+
+    enum Pair
+	Words<string, string>('hello', 'world'),
+	Flags<bool, bool>(true, false)
+
+	const first: any
+	const second: any
+
+	def new<T, U>(f: T, s: U)
+	    this.first = f
+	    this.second = s
+	enddef
+    endenum
+<
 
 							*E1417*
 枚举内部可包含类变量、类方法、对象变量和对象方法。但枚举内不能使用抽象
@@ -908,8 +936,9 @@ new 开头的额外构造函数，也会自动生成缺省构造函数。
     echo Planet.Earth.has_rings		# false
 <
 					*E1421* *E1423* *E1424* *E1425*
-枚举本身及枚举值不可变，也不能直接用作数值或字符串类型。但枚举值可声明可变对象
-变量。
+枚举及其值不可变。枚举值不可更改 |E1423|。但枚举值可声明可变对象变量，例如通过
+"public var"，见 |public-variable|。枚举不能用作值，例如不能赋给变量 |E1421|。
+而枚举值不能当作数值 (否则报错 |E1424|) 或字符串 (否则报错 |E1425|) 类型使用。
 
 						*enum-name* *E1427*
 每个枚举值对象包含内置 "name" 对象变量，包含该枚举值名。变量只读。
@@ -949,15 +978,17 @@ new 开头的额外构造函数，也会自动生成缺省构造函数。
 等价于如下类定义: >
 
     class Planet
-      public static final Mercury: Planet = Planet.new('Mercury', 0)
-      public static final Venus: Planet = Planet.new('Venus', 1)
+      static const Mercury: Planet = Planet.new('Mercury', 0)
+      static const Venus: Planet = Planet.new('Venus', 1)
 
-      public static const values: list<Planet> = [Planet.Mercury, Planet.Venus]
+      static const values: list<Planet> = [Planet.Mercury, Planet.Venus]
 
-      public const name: string
-      public const ordinal: number
+      const name: string
+      const ordinal: number
     endclass
 <
+区别在于不能通过 `new()` 构造更多枚举值。
+
 枚举可以像普通类一样定义对象变量与方法:
 >vim9
     vim9script
@@ -973,6 +1004,38 @@ new 开头的额外构造函数，也会自动生成缺省构造函数。
 	enddef
     endenum
     echo Color.Magenta.Get_RGB()
+<
+						*enum-type*
+枚举名用作其枚举值的类型，如可用作变量、函数参数或列表项的类型。在期待枚举类型
+之处不能使用另一枚举的值: 否则，对变量或列表项会给出 |E1012|，而对函数参数会给
+出 |E1013|: >
+
+    def Paint(c: Color): list<Color>
+	return [c, Color.Gray]
+    enddef
+<
+对枚举，|type()| 返回 |v:t_enum|；对枚举值，返回 |v:t_enumvalue|。
+|typename()| 对两者均返回 "enum<Color>"。|string()| 对枚举返回 "enum Color"，
+对枚举值返回 "enum Color.Gray {name: 'Gray', ordinal: 2, ...}"，其中包含其他对
+象变量。
+
+枚举值可用 "=="、"!="、"is" 和 "isnot" 比较。每个枚举值都是单个对象，见
+|vim9-comparators|。其他比较运算符不能用于枚举值。
+
+							*enum-export*
+枚举可从一个脚本导出，并在另一脚本中导入，与普通类一致 (见 |vim9-export| 和
+|vim9-import|)。例如，在脚本 "colors.vim" 中，可用: >
+
+    vim9script
+    export enum Color
+	Red, Green
+    endenum
+<
+而在另一脚本中，可用: >
+
+    vim9script
+    import './colors.vim'
+    var c: colors.Color = colors.Color.Green
 <
 ==============================================================================
 
