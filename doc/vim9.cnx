@@ -553,7 +553,7 @@ Vim9 脚本不再使用字典函数，可选用以下几种方案:
 	var ln: list<number> = [1, 2, 4, 8]
 	foreach(ln, (val) => {
 	  echo val
-	})  # E1106: 多出一个参数 (该匿名函数仅声明一个参数)
+	})  # E1106: 多出 1 个参数 (该匿名函数仅声明一个参数)
 <
 	备注: `foreach()` 会向回调传入两个参数: 处理列表时分别是列表索引与值。
 	即使只用到其中一个，Vim9 匿名函数也必须声明这两个参数 (严格来说，参数
@@ -880,7 +880,7 @@ MyList 追加一个 9:
 	    echo n * x
 	  enddef
 	endif
-	CallEcho(9)  # 首次运行输出 9；再次加载: E1190: 少一个参数
+	CallEcho(9)  # 首次运行输出 9；再次加载: E1190: 少 1 个参数
 	g:loaded_E1190 = true
 <
 
@@ -2639,7 +2639,7 @@ Vim9 脚本的条件表达式 (`??` 与 `!` 除外) 类型检查 |type-checking|
 	vim9cmd echo null || 1		# true
 	vim9cmd echo 0 || v:none	# false
 	vim9cmd echo 0 && v:true	# false
-	vim9cmd echo 9 ? 1 : 0		# E1023: 将整数作布尔值使用: 9
+	vim9cmd echo 9 ? 1 : 0		# E1023: 将数值作布尔值使用: 9
 	vim9cmd echo "9" ? 1 : 0	# E1135: 将字符串作布尔值使用: "9"
 	vim9cmd echo "x" ? 1 : 0	# E1135: 将字符串作布尔值使用: "x"
 <
@@ -2720,11 +2720,11 @@ class 报 |E1405|、enum 报 |E1421|、typealias 报 |E1403|)，运算结果永�
 	" 老式 Vim 脚本: !! 错误示例
 	let F = {x -> x}
 	let j = job_start([&shell, &shellcmdflag, 'date'], {})
-	echo !!F  |	" E703: 将 Funcref 作整数使用
-	echo !![] |	" E745: 将列表作整数使用
-	echo !!{} |	" E728: 将字典作整数使用
-	echo !!0z |	" E974: 将 Blob 作整数使用
-	echo !!j  |	" E910: 将任务作整数使用
+	echo !!F  |	" E703: 将 Funcref 作数值使用
+	echo !![] |	" E745: 将列表作数值使用
+	echo !!{} |	" E728: 将字典作数值使用
+	echo !!0z |	" E974: 将 Blob 作数值使用
+	echo !!j  |	" E910: 将任务作数值使用
 	echo !!() |	" E1520: 将元组作为数字使用
 <
 使用 ".." 做字符串拼接时，数值、浮点数、布尔、|Special| 类型会自动转为字符串:
@@ -4260,12 +4260,12 @@ Vim9 脚本中类型检查更加严格。只要所用值匹配期待类型，绝
 - 期待布尔值但使用了数值 (0 或 1 除外):
 >vim
 	echo v:version ? v:true : v:false
-	vim9cmd echo v:version ? true : false	# E1023: 不能将整数作布尔值使
+	vim9cmd echo v:version ? true : false	# E1023: 不能将数值作布尔值使
 <
 - 期待字符串时使用了数值:
 >vim
 	echo filter([1, 2], 0)
-	vim9cmd echo filter([1, 2], 0)	# E1024: 不能将整数作字符串使用
+	vim9cmd echo filter([1, 2], 0)	# E1024: 不能将数值作字符串使用
 <
 - 将数值赋给环境变量、寄存器或字符串类型的 v: 变量
 >vim
@@ -4304,7 +4304,7 @@ Vim9 脚本中类型检查更加严格。只要所用值匹配期待类型，绝
 - 参数期待数值时不使用数值:
 >vim
 	echo gettabinfo('a')
-	vim9cmd echo gettabinfo('a')	# E1210: 参数 1 需要整数
+	vim9cmd echo gettabinfo('a')	# E1210: 参数 1 需要数值
 <
 - 参数期待布尔值时不使用布尔值:
 >vim
@@ -4506,16 +4506,16 @@ Vim9 脚本不支持 |flatten()|，因为它的目的就是修改类型。即使
 	vim9 9->list2blob()		  # E1211: 参数 1 需要列表
 	vim9 9->ch_close()		  # E1217: 参数 1 需要通道或作业
 	vim9 9->job_info()		  # E1218: 参数 1 需要作业
-	vim9 [9]->cos()			  # E1219: 参数 1 需要浮点数或整数
-	vim9 {}->remove([])		  # E1220: 参数 1 需要字符串或整数
+	vim9 [9]->cos()			  # E1219: 参数 1 需要浮点数或数值
+	vim9 {}->remove([])		  # E1220: 参数 1 需要字符串或数值
 	vim9 null_channel->ch_evalraw(9)  # E1221: 参数 1 需要字符串或 blob
 	vim9 9->col()			  # E1222: 参数 1 需要字符串或列表
 	vim9 9->complete_add()		  # E1223: 参数 1 需要字符串或字典
-	vim9 setbufline(9, 9, {})	  # E1224: 参数 3 需要字符串或整数 ...
+	vim9 setbufline(9, 9, {})	  # E1224: 参数 3 需要字符串或数值 ...
 	vim9 9->count(9)		  # E1225: 参数 1 需要字符串、列表 ...
 	vim9 9->add(9)			  # E1226: 参数 1 需要列表或 blob
 	vim9 9->remove(9)		  # E1228: 参数 1 需要列表、字典或 ...
-	vim9 getcharstr('9')		  # E1235: 参数 1 需要布尔值或整数
+	vim9 getcharstr('9')		  # E1235: 参数 1 需要布尔值或数值
 	vim9 9->blob2list()		  # E1238: 参数 1 需要 blob
 	vim9 9->filter(9)		  # E1251: 参数 1 需要列表、元组、B...
 	vim9 9->reverse()		  # E1253: 参数 1 需要字符串、列表 ...
