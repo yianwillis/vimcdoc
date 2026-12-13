@@ -663,7 +663,7 @@ sound_playevent(<code class="special">{name}</code> [, <code class="special">{ca
 sound_playfile(<code class="special">{path}</code> [, <code class="special">{callback}</code>])
                                 数值    播放声音文件 <code class="special">{path}</code>
 sound_stop(<code class="special">{id}</code>)                无      停止播放声音 <code class="special">{id}</code>
-soundfold(<code class="special">{word}</code>)               字符串  按发音折叠 <code class="special">{word}</code>
+soundfold(<code class="special">{word}</code>)               字符串  语音折叠 <code class="special">{word}</code>
 spellbadword([<code class="special">{sentence}</code>])      列表    光标所在的有拼写错误的单词
 spellsuggest(<code class="special">{word}</code> [, <code class="special">{max}</code> [, <code class="special">{capital}</code>]])
                                 列表    替代 <code class="special">{word}</code> 的拼写建议
@@ -2735,7 +2735,7 @@ exists_compiled(<code class="special">{expr}</code>)                            
 <code class="example">                        endif</code>
                 用  <a href="builtin.html#exists()">exists()</a>  时，如果 ThatFunction() 未定义，会报告编译错误。
 
-                <code class="special">{expr}</code> 必须是按本义出现的字符串。 <b class="vimtag"> <a name="E1232">E1232</a> </b>
+                <code class="special">{expr}</code> 必须是常量字符串。 <b class="vimtag"> <a name="E1232">E1232</a> </b>
                 只能在  <a href="vim9.html#:def">:def</a>  函数的内部使用。 <b class="vimtag"> <a name="E1233">E1233</a> </b>
                 不能用于检查参数或局部变量。
 
@@ -6004,8 +6004,8 @@ islocked(<code class="special">{expr}</code>)                                   
 <code class="example">                        :echo islocked('alist')         " 1</code>
 <code class="example">                        :echo islocked('alist[1]')      " 0</code>
 <code class="example"></code>
-                如果 <code class="special">{expr}</code> 指向的变量不存在，返回 -1。如果 <code class="special">{expr}</code> 使用了子列
-                表、越界或不存在的列表或字典索引，会报错。用  <a href="builtin.html#exists()">exists()</a>  可以检
+                如果 <code class="special">{expr}</code> 指向的变量不存在，返回 -1。如果 <code class="special">{expr}</code> 使用了切
+                片、越界或不存在的列表或字典索引，会报错。用  <a href="builtin.html#exists()">exists()</a>  可以检
                 查变量是否存在。
                 Vim9 脚本里，本函数不适用于局部函数变量。
 
@@ -7853,7 +7853,7 @@ printf(<code class="special">{fmt}</code> [, <code class="special">{expr1}</code
                                                         <b class="vimtag"> <a name="E1501">E1501</a> </b>
                 格式化字符串里，位置参数不能被跳过:
 <code class="example">                    echo printf("%3$s%1$s", "One", "Two", "Three")</code>
-                    E1501: 格式参数 2 在 $-风格格式中未使用: %3$s%1$s
+                    E1501: $-风格格式字符串中未使用第 2 个格式参数: %3$s%1$s
 
                                                         <b class="vimtag"> <a name="E1502">E1502</a> </b>
                 [field-width] (或 <code class="special">[precision]</code>) 可以重用相同的参数:
@@ -7862,18 +7862,18 @@ printf(<code class="special">{fmt}</code> [, <code class="special">{expr1}</code
 
                 但不能用于不同的类型:
 <code class="example">                    echo printf("%1$d 带宽度 %2$ld 显示为: %1$0*2$d", 1, 2)</code>
-                    E1502: 作为字段宽度的位置参数 2 被重复用作不同类型:
+                    E1502: 作为字段宽度的第 2 个位置参数被重复用作不同类型:
                     long int/int
 
                                                         <b class="vimtag"> <a name="E1503">E1503</a> </b>
                 使用位置参数时，如果给出了错误位置，报错:
 <code class="example">                    echo printf("%1$d 带宽度 %2$d 显示为: %1$0*2$.*3$d", 1, 2)</code>
-                    E1503: 位置参数 3 越界: %1$d 带宽度 %2$d 显示为:
+                    E1503: 位置参数编号 3 超出范围: %1$d 带宽度 %2$d 显示为:
                     %1$0*2$.*3$d
 
                 有多个错误时，只报首个错误:
 <code class="example">                    echo printf("%1$0*2$.*3$d %4$d", 1, 2)</code>
-                    E1503: 位置参数 3 越界: %1$0*2$.*3$d %4$d
+                    E1503: 位置参数编号 3 超出范围: %1$0*2$.*3$d %4$d
 
                                                         <b class="vimtag"> <a name="E1504">E1504</a> </b>
                 位置参数可以重用:
@@ -7882,7 +7882,7 @@ printf(<code class="special">{fmt}</code> [, <code class="special">{expr1}</code
 
                 但不能用于不同的类型:
 <code class="example">                    echo printf("%1$s %2$s %1$d", "一", "二")</code>
-                    E1504: 位置参数 1 的类型使用不一致: int/string
+                    E1504: 第 1 个位置参数的类型使用不一致: int/string
 
                                                         <b class="vimtag"> <a name="E1505">E1505</a> </b>
                 格式化字符串的其他杂项错误会报此错:
@@ -10028,9 +10028,9 @@ sound_stop(<code class="special">{id}</code>)                                   
 
 
 soundfold(<code class="special">{word}</code>)                                       <b class="vimtag"> <a name="soundfold()">soundfold()</a> </b>
-                返回 <code class="special">{word}</code> 的按发音折叠的等价形式。使用当前窗口的 <a href="options.html#'spelllang'">'spelllang'</a>
-                中首个支持按发音折叠的语言。<a href="options.html#'spell'">'spell'</a> 必须置位。如果没有可用的支
-                持按发音折叠的语言，会按原样返回 <code class="special">{word}</code>。
+                返回 <code class="special">{word}</code> 的语音折叠的等价形式。使用当前窗口的 <a href="options.html#'spelllang'">'spelllang'</a>
+                中首个支持语音折叠的语言。<a href="options.html#'spell'">'spell'</a> 必须置位。如果没有可用的支持
+                语音折叠的语言，会按原样返回 <code class="special">{word}</code>。
                 可用来提供拼写建议。<code class="note">注意</code> 本函数可能会很慢。
 
                 也可用作  <a href="eval.html#method">method</a> :
