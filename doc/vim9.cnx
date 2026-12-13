@@ -126,7 +126,7 @@ Vim9 脚本和老式 Vim 脚本可以混用。无需重写旧脚本，它们仍�
 			vim9script
 			def F_1189()
 			  if v:version == 900
-			  # E1189: 不能将 :legacy 用于此命令: endif
+			  # E1189: 此处不能对命令 endif 使用 :legacy 前缀
 			  legacy endif
 			enddef
 			F_1189()
@@ -282,7 +282,7 @@ Vim9 脚本和老式 Vim 脚本可以混用。无需重写旧脚本，它们仍�
 不能用 `#{` 开启注释，它会被识别为老式字典常量，引发歧义并报错，示例:
 >vim9
 	vim9script
-	#{ E1170: 不能用 #{ 开始注释
+	#{ E1170: 不能用 #{ 开启注释
 <
 用于创建折叠的折叠标记(即 `#{{{`) 不受此限制，仍然可用。
 
@@ -335,7 +335,7 @@ https://github.com/vim/vim/issues，这一般属于罕见未处理的异常。
 	vim9cmd g:Broken()	# E1091: 函数未编译: Broken
 <
 							*E1191*
-调用编译失败的函数也可能返回: "E1191: 调用编译失败的函数"。示例:
+调用编译失败的函数也可能返回: "E1191: 调用了编译失败的函数"。示例:
 >vim9
 	vim9script
 	def Set_hlsearch()
@@ -347,7 +347,7 @@ https://github.com/vim/vim/issues，这一般属于罕见未处理的异常。
 	# 使用 'silent!'，即便出现 E1012 也不会终止执行
 	silent! Set_hlsearch()
 	# 调用编译失败的函数会触发 E1191:
-	D_Set_hlsearch()  # E1191: 调用编译失败的函数
+	D_Set_hlsearch()  # E1191: 调用了编译失败的函数
 <
 编译阶段执行不存在的用户命令，会在编译阶段或执行阶段失败。因此下面代码报错:
 >vim9
@@ -404,7 +404,7 @@ https://github.com/vim/vim/issues，这一般属于罕见未处理的异常。
 >vim9
 	vim9script
 	var dic: dict<list<number>> = {'ln': [0, 1, 2, 3]}
-	def dic.len(): number  # E1182: 无法在 Vim9 脚本中定义字典函数…
+	def dic.len(): number  # E1182: 不能在 Vim9 脚本中定义字典函数…
 	  return len(self.ln)
 	enddef
 <
@@ -591,7 +591,7 @@ Vim9 脚本不再使用字典函数，可选用以下几种方案:
 >vim9
 	vim9script
 	def F1181(_): string
-	  return _	# E1181: 不能在这里使用下划线
+	  return _	# E1181: 此处不能使用下划线
 	enddef
 	echo F1181("No")
 <
@@ -706,7 +706,7 @@ Vim9 脚本中，脚本局部函数引用名首字母必须大写。因此，即
 	vim9script
 	var nine: string
 	def F1268(): void
-	  echo s:nine	# E1268: 在 Vim9 脚本中不能使用 s: 前缀: s:nine
+	  echo s:nine	# E1268: Vim9 脚本中不能使用 s: 前缀: s:nine
 	enddef
 	F1268()
 <
@@ -827,10 +827,10 @@ MyList 追加一个 9:
 	vim9script
 	:+7,+15source
 	echo g:GetName()
-	# 第二次及之后加载触发:
-	# E1149: 在函数 GetName 重新加载后，脚本变量无效
+	# 第二次及之后的加载会触发:
+	# E1149: 函数 GetName 中的脚本变量在脚本重新加载后不再有效
 < >
-	" 不要直接执行以下脚本: 要完成演示，执行上面的脚本
+	" 请勿直接执行以下脚本: 要完成演示，请执行上方的脚本
 	vim9script
 	if exists('g:loaded_E1149')
 	  finish
@@ -841,7 +841,7 @@ MyList 追加一个 9:
 	  return name
 	enddef
 <
-	备注: 想复现测试，执行 `:unlet g:loaded_E1149` 删除全局标记变量。
+	备注: 要复现测试，请先执行 `:unlet g:loaded_E1149` 删除全局标记变量。
 
 							*E1150*
 启用 `noclear` (|vim9-noclear|) 时，变量类型不会被重置。如果尝试更改变量类型，
@@ -880,7 +880,7 @@ MyList 追加一个 9:
 	    echo n * x
 	  enddef
 	endif
-	CallEcho(9)  # 首次运行输出 9；再次加载: E1190: 1 个参数太少
+	CallEcho(9)  # 首次运行输出 9；再次加载: E1190: 少一个参数
 	g:loaded_E1190 = true
 <
 
@@ -1044,7 +1044,7 @@ MyList 追加一个 9:
 	ed->extend({'a': 'okay'})
 	echo ed				# {'a': 'okay'}
 	var nd: dict<string> = null_dict
-	nd->extend({'a': 'fail'})	# E1133: 无法扩充 null 字典
+	nd->extend({'a': 'fail'})	# E1133: 无法扩展 null 字典
 <
 - `null_list`:
 							*E1147*  >vim9
@@ -1060,7 +1060,7 @@ MyList 追加一个 9:
 	el->add('okay')
 	echo el				# ['okay']
 	var nl: list<string> = null_list
-	nl->add('fail')			# E1130: 不能加到 null 列表
+	nl->add('fail')			# E1130: 不能向 null 列表添加元素
 <
 							*E1134*  >vim9
 	vim9script
@@ -1068,7 +1068,7 @@ MyList 追加一个 9:
 	el->extend(['okay'])
 	echo el				# ['okay']
 	var nl: list<string> = null_list
-	nl->extend(['fail'])		# E1134: 不能扩充 null 列表
+	nl->extend(['fail'])		# E1134: 不能扩展 null 列表
 <
 - `null_blob`:
 							*E1581*  >vim9
@@ -1077,7 +1077,7 @@ MyList 追加一个 9:
 	eb->extend(0zF09F988A)
 	echo eb->blob2str()		# ['😊']
 	var nb: blob = null_blob
-	nb->extend(0zF09F988A)		# E1581: 不能扩充 null Blob
+	nb->extend(0zF09F988A)		# E1581: 不能扩展 null Blob
 <
 							*E1131*  >vim9
 	vim9script
@@ -1085,7 +1085,7 @@ MyList 追加一个 9:
 	eb->add(0xF0)->add(0x9F)->add(0x98)->add(0x8A)
 	echo eb->blob2str()		# ['😊']
 	var nb: blob = null_blob
-	nb->add(0xF0)			# E1131: 不能加到 null Blob
+	nb->add(0xF0)			# E1131: 不能向 null Blob 添加字节
 <
 备注: 以下两种类型不会触发类似错误:
 - `null_tuple` (元组不可变，本身就不允许添加或扩展)
@@ -1208,7 +1208,7 @@ Vim9 脚本不允许使用 |:let|，尝试使用会报 |E1226|。
 	  var x: number = 1
 	  echo ll->sort((x, y) => x - y)
 	enddef
-	F1167()  # E1167: 参数名遮蔽现有变量: x
+	F1167()  # E1167: 参数名遮蔽了已有变量: x
 <
 							*E1168*  >vim9
 	vim9script
@@ -1226,7 +1226,7 @@ Vim9 脚本不允许使用 |:let|，尝试使用会报 |E1226|。
 	lines->writefile(TMP)
 	import TMP as Imp
 	echo Imp.y		# 成功！
-	var Imp: string		# E1213: 重新定义导入的项目 "Imp"
+	var Imp: string		# E1213: 不能重新定义导入项目 "Imp"
 <
 全局变量与全局函数必须加 "g:" 前缀，即使在脚本顶层也是如此。因为 Vim9 脚本作用
 域中不带前缀的变量或函数均缺省为脚本局部。示例 (注意执行时暂时不会有任何效果，
@@ -1386,7 +1386,7 @@ Vim9 脚本两种模式都支持。
 	endtry
 	def F1307(): void
 	  const L: list<number> = [7, 8]
-	  L->add(9) # E1307: 参数 1: 尝试修改常量 list<number>
+	  L->add(9) # E1307: 参数 1: 试图修改 const list<number>
 	enddef
 	F1307()
 <
@@ -1637,7 +1637,7 @@ Vim9 脚本匿名函数可为参数和/或返回值添加严格类型标注。�
 匿名函数不支持参数缺省值:
 >vim9
 	vim9script
-	var F_1172 = (n = 1) => n + 1	# E1172: 不能在 lambda 中使用默认值
+	var F_1172 = (n = 1) => n + 1	# E1172: 匿名函数参数不支持缺省值
 <
 						*vim9-lambda-arguments*
 老式 Vim 脚本调用匿名函数时可以传入任意多余参数，不会有警告。Vim9 脚本则要求参
@@ -1989,7 +1989,7 @@ Vim9 脚本匿名函数可为参数和/或返回值添加严格类型标注。�
 >vim9
 	vim9script
 	exit_abc
-	# E1144: 命令 "exit" 后面没有空格: exit_abc
+	# E1144: 命令 "exit" 后缺少空白字符: exit_abc
 <
 但当一条命令的参数本身是另一条命令时，自动续行无法稳定生效。例如
 "windo echo {expr}" 中，表达式内部换行会导致该命令只会作用于当前窗口，不会作用
@@ -2162,7 +2162,7 @@ Vim9 脚本强制规范空白字符的使用。例如变量赋值的 "=" 前后�
 	  enddef
 	endenum
 	echo Metal.Au.Get_name()   # Gold
-	echo Metal.Hg. Get_name()  # E1202:'.' 后不允许有空格
+	echo Metal.Hg. Get_name()  # E1202:'.' 后不允许有空白字符
 <
 							*E1205*
 - |:set| 命令中，选项名和后续的 "&"、"!"、"<"、"="、"+="、"-="、"^=" 之间不能
@@ -2172,7 +2172,7 @@ Vim9 脚本强制规范空白字符的使用。例如变量赋值的 "=" 前后�
 	# 合法写法
 	set tabstop=8
 	echo &tabstop
-	# 报错 E1205: 选项和之间不允许有空格: =8
+	# 报错 E1205: 选项与以下后续内容之间不允许有空白字符: =8
 	set tabstop =8
 <
 - |:set| 命令中，选项名和后续的 ":" 之间不能加空白，会报 |E518|。示例:
@@ -2314,7 +2314,7 @@ JavaScript 也使用这种语法，采用 {} 形式表示字典常量被认为�
 如果 [] 内的键非法，会触发 E1139 等错误，例如:
 >vim9
 	vim9script
-	var E1139 = {[0😢9]: 2}	# E1139: 字典键后缺少匹配的括号
+	var E1139 = {[0😢9]: 2}	# E1139: 字典键后缺少匹配的方括号
 <
 							*E1014*
 非法键触发 E1014:
@@ -2525,7 +2525,7 @@ Vim9 脚本中，类对象比较规则类似:
 而 Vim9 脚本会在首个错误处停止执行:
 >vim9
 	vim9script
-	var x = does_not_exist  # E121: 未定义的变量: does_not_exist
+	var x = does_not_exist  # E121: 变量未定义: does_not_exist
 	# 执行终止，下一行不会运行
 	var y = does_not_exist_too
 <
@@ -2550,7 +2550,7 @@ for 循环 ~
 >vim9
 	vim9script
 	def F()
-	  for s:n in range(9) # E1254: 不能在 for 循环中使用脚本变量
+	  for s:n in range(9) # E1254: 不能将脚本变量用作 for 循环变量
 	  endfor
 	enddef
 	defcompile
@@ -3099,7 +3099,7 @@ UNIX 环境加载):
 	enddef
 	Works()
 <
-下面这段会触发 |E476|: 编译时找不到 MyCommandFails:
+下面这段会因为编译时找不到 MyCommandFails 触发 |E476|:
 >vim9
 	vim9script
 	def Fails()
@@ -3304,12 +3304,12 @@ UNIX 环境加载):
 			  vim9script
 			  def F_1173()
 			  enddef echo 'X'
-			  # E1173: 在 enddef 后发现的文本: echo 'X'
+			  # E1173: 在 enddef 后出现多余文本: echo 'X'
 < >vim9
 			  vim9script
 			  def F_1152()
 			    function X()
-			    enddef  # E1152: 不匹配的 enddef
+			    enddef  # E1152: enddef 与函数定义不匹配
 			  enddef
 <
 以下维基页面可能有所帮助。它由 Vim9 脚本的一位早期试用者编写:
@@ -3381,7 +3381,7 @@ https://github.com/lacygoill/wiki/blob/master/vim/vim9.md
 	    echo $"MyVar = {MyVar}"	# MyVar = 1
 	  endif
 	  if exists('MyVar2')		# 运行时求值
-	    # 下行会报 E1001: 找不到变量: MyVar2
+	    # 下行会报 E1001: 未找到变量: MyVar2
 	    # echo MyVar2
 	  else
 	    echo "MyVar2 在运行时不存在"
@@ -3400,7 +3400,7 @@ https://github.com/lacygoill/wiki/blob/master/vim/vim9.md
 	  let s:i_wish = v:true
 	endfunction
 	F_1269()
-	# E1269: 在函数中不能创建 Vim9 脚本变量: s:i_wish
+	# E1269: 不能在函数中创建 Vim9 脚本变量: s:i_wish
 <
 
 							*:defc* *:defcompile*
@@ -3571,7 +3571,7 @@ https://github.com/lacygoill/wiki/blob/master/vim/vim9.md
 	    echo v:exception
 	  endtry
 	enddef
-	F_1248()  # Vim(call):E1248: 从无效上下文中调用了闭包
+	F_1248()  # Vim(call):E1248: 在无效上下文中调用了闭包
 <
 在 Vim9 脚本里，循环变量在循环结束后不再有效。下例中定时器会回显 0 到 2，每个
 数值一行。如果在 `:endfor` 之后仍试图使用 "n" 变量，会报错 |E121|:
@@ -4123,19 +4123,19 @@ Vim9 脚本或 |:def| 函数中声明的变量都有类型，或者通过显式�
 类型不完整 (如对象所属类未知) 会报错 E1363 或 E1395。示例:
 >vim9
 	vim9script
-	var E1363 = null_class.member	# E1363: 不完整的类型
+	var E1363 = null_class.member	# E1363: 类型不完整
 < >vim9
 	vim9script
 	def F1395(): void
 	  echo null_class.member
 	enddef
-	F1395()  # E1395: 使用了一个空类
+	F1395()  # E1395: 使用了 null 类
 <
 另一个和 null 对象相关的错误是 |E1360|:
 >vim9
 	vim9script
 	var obj = null_object
-	var E1360 = obj.MyMethod()	# E1360: 使用空对象
+	var E1360 = obj.MyMethod()	# E1360: 使用了 null 对象
 <
 
 类型推断 ~
@@ -4260,12 +4260,12 @@ Vim9 脚本中类型检查更加严格。只要所用值匹配期待类型，绝
 - 期待布尔值但使用了数值 (0 或 1 除外):
 >vim
 	echo v:version ? v:true : v:false
-	vim9cmd echo v:version ? true : false	# E1023: 将整数作布尔值使用
+	vim9cmd echo v:version ? true : false	# E1023: 不能将整数作布尔值使
 <
 - 期待字符串时使用了数值:
 >vim
 	echo filter([1, 2], 0)
-	vim9cmd echo filter([1, 2], 0)	# E1024: 将整数作字符串使用
+	vim9cmd echo filter([1, 2], 0)	# E1024: 不能将整数作字符串使用
 <
 - 将数值赋给环境变量、寄存器或字符串类型的 v: 变量
 >vim
@@ -4531,8 +4531,8 @@ Vim9 脚本不支持 |flatten()|，因为它的目的就是修改类型。即使
 <
 保留作将来使用:					*E1227* *E1250* *E1252*
 	E1227: 参数 %d 需要列表或字典
-	E1250: %s 的参数必须是列表、字符串、字典或 blob
-	E1252: 参数 %d 需要字符串、列表或 blob
+	E1250: %s 的参数必须是列表、字符串、字典或 Blob
+	E1252: 参数 %d 需要字符串、列表或 Blob
 
 
 变量种类、缺省和 null 处理 ~
@@ -5059,7 +5059,7 @@ Vim9 脚本中仍然可用全局 (`g:`)、缓冲区 (`b:`)、窗口 (`w:`) 和�
 - 可被删除。
 如果声明使用带命名空间前缀的变量，触发 |E1016|。如果指定类型，则触发 |E1304|:
 >vim9
-	vim9cmd var b:fails: bool	# E1016: 不能声明缓冲区变量: b:fails
+	vim9cmd var b:fails: bool	# E1016: 无法声明缓冲区变量: b:fails
 	vim9cmd b:fails: bool = false	# E1304: 变量 b:fails 不能指定类型
 <
 `vim9script` 的一个附带效果是将 'cpoptions' 选项设为 Vim 缺省值，等价执行:
@@ -5161,7 +5161,7 @@ Vim9 脚本中仍然可用全局 (`g:`)、缓冲区 (`b:`)、窗口 (`w:`) 和�
 >vim9
 	vim9script
 	def F1094(): void
-	  import 'nah.vim'  # E1094: 只能在脚本中导入
+	  import 'nah.vim'  # E1094: import 语句只能在脚本级作用域中使用
 	enddef
 	F1094()
 <
@@ -5233,7 +5233,7 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 >vim9
 	vim9script
 	import $'{$VIMRUNTIME}/autoload/ccomplete.vim' as i_cc
-	echo i_cc.absent_item  # E1048: 指定脚本中找不到项目: absent_item
+	echo i_cc.absent_item  # E1048: 指定脚本中未找到项目: absent_item
 <
 							*E1049*
 - 访问导入脚本中已声明、但未导出的成员:
@@ -5265,7 +5265,7 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 >vim9
 	vim9script
 	import $'{$VIMRUNTIME}/autoload/ccomplete.vim' as cc
-	cc()  # E1236: 不能使用 cc 本身，它是导入的
+	cc()  # E1236: 不能使用已导入脚本 cc 自身
 <
 							*E1257*
 - 导入文件后缀不是 ".vim"，且未使用 "as {name}":
@@ -5302,7 +5302,7 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 	const TMP: string = tempname()
 	['vim9script', 'export var b: bool']->writefile(TMP)
 	import TMP as e_unlet
-	unlet e_unlet.b  # E1260: 无法 unlet 导入项: b
+	unlet e_unlet.b  # E1260: 无法删除导入成员: b
 <
 							*E1261*
 - 导入文件名为 ".vim"，且未使用 "as"。脚本会在系统临时目录生成名为 ".vim" 的临
@@ -5314,7 +5314,7 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 	  ->substitute('/[^/]\+$', '/', '')	# 移除文件名
 	['vim9script']->writefile($'{TMPDIR}.vim')
 	echo $"临时导入文件名为: {TMPDIR}.vim"
-	import $'{TMPDIR}.vim'	# E1261: 不使用 "as" 无法导入 .vim
+	import $'{TMPDIR}.vim'	# E1261: 导入 .vim 文件时必须使用 "as" 指定名
 <
 							*E1262*
 - 多次导入同一个脚本 (包括使用不同 "as" 别名) :
@@ -5322,7 +5322,7 @@ Vim9 脚本一旦被导入，会被缓存，不会重复读取。
 	vim9script
 	import $'{$VIMRUNTIME}/autoload/ccomplete.vim' as i_cc1
 	import $'{$VIMRUNTIME}/autoload/ccomplete.vim' as i_cc2
-	# E1262: 不能导入相同的脚本两次: .../ccomplete.vim
+	# E1262: 不能重复导入同一个脚本两次: .../ccomplete.vim
 <
 							*import-map*
 Vim9 脚本从另一个脚本导入函数时，可用 |<SID>| 前缀在映射里引用导入函数: >
