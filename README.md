@@ -163,6 +163,8 @@ $ ./vimcdoc.sh -u
 
 ## 加 入
 
+HTML 构建和标签检查的使用方法见 [文档构建指南](devel/README.md)。
+
 非常欢迎各种各样的帮助，翻译，测试，等等等等。如果想加入本项目，请直接与我们联系 (见下)，同时请先行阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 AUTHORS 列出了翻译人员。

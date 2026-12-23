@@ -54,7 +54,7 @@ def PrintNews():
         print('</dt>')
         print('<dd class="NEWS">')
         line = f.readline()
-        while ( line != "\n" ):
+        while ( line and line != "\n" ):
             print(line)
             line = f.readline()
         line = f.readline()
@@ -67,7 +67,7 @@ def PrintHeader():
     print('<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">')
     print('<html>')
     print('<head>')
-    print('<meta content="text/html;charset=iso-8859-1" http-equiv="Content-Type">')
+    print('<meta content="text/html;charset=utf-8" http-equiv="Content-Type">')
     print('<title>Vim Chinese Documentation</title>')
     print('<style type="text/css">')
     print('A          {color:black; text-decoration:underline}')
@@ -242,7 +242,7 @@ def PrintAuthors():
     print('whom the following has contributed a lot to this project:')
     print('<ul class="LEFT">')
     f = open( author_file )
-    auth = re.compile( "^(\w+)\s+\(\s*(\w.*)\s*\)" ) 
+    auth = re.compile( r"^(\w+)\s+\(\s*(\w.*)\s*\)" )
 
     line = f.readline()
     while ( line ):

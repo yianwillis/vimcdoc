@@ -127,7 +127,6 @@ Section - DoStuff
   File "README.md"
   File "LICENSE"
   File "AUTHORS"
-  File "guides.txt"
 SectionEnd
 
 Section "Uninstall"

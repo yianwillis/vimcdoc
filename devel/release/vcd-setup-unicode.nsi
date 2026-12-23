@@ -77,7 +77,7 @@ LangString DirText1 ${LANG_SIMPCHINESE}    "请确认以下列出的目录。如
 LangString DirText2 ${LANG_SIMPCHINESE}    "安装程序检测到你的 Vim 安装在以下目录:"
 DirText $(DirText1) $(DirText2)
 
-LangString ComponentText ${LANG_SIMPCHINSE} "请选择安装选项:"
+LangString ComponentText ${LANG_SIMPCHINESE} "请选择安装选项:"
 LangString ComponentText ${LANG_ENGLISH} "Please setup installation options:"
 ComponentText $(ComponentText)
 
@@ -132,7 +132,6 @@ Section - DoStuff
   File "README.md"
   File "LICENSE"
   File "AUTHORS"
-  File "guides.txt"
 SectionEnd
 
 Section "Uninstall"
