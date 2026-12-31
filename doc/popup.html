@@ -33,7 +33,7 @@
 </header>
 <article id=outer>
 <section class=inner>
-<b class="vimtag"> <a name="popup.txt">popup.txt</a> </b>     适用于 Vim 9.2 版本。  最近更新: 2026年10月
+<b class="vimtag"> <a name="popup.txt">popup.txt</a> </b>     适用于 Vim 9.2 版本。  最近更新: 2026年12月
 
 
                   <code class="vim">VIM 参考手册  by Bram Moolenaar</code>
@@ -49,7 +49,7 @@
    弹出缓冲区和窗口              <a href="popup.html#popup-buffer">popup-buffer</a> 
    弹出窗口中运行终端            <a href="popup.html#popup-terminal">popup-terminal</a> 
 2. 函数                          <a href="popup.html#popup-functions">popup-functions</a> 
-   详细说明                      <a href="popup.html#popup-function-details">popup-function-details</a> 
+   详细说明                      <a href="popup.html#popup-functions-details">popup-functions-details</a> 
 3. 用法                          <a href="popup.html#popup-usage">popup-usage</a> 
    popup_create() 参数           <a href="popup.html#popup_create-arguments">popup_create-arguments</a> 
    弹窗文本属性                  <a href="popup.html#popup-props">popup-props</a> 
@@ -101,10 +101,10 @@
 
 窗 口 位 置 和 大 小                                    <b class="vimtag"> <a name="popup-position">popup-position</a> </b>
 
-弹窗高度默认等于缓冲区回绕后的行数。可由 "maxheight" 属性限制最大高度。可用插
+弹窗高度缺省等于缓冲区回绕后的行数。可由 "maxheight" 属性限制最大高度。可用插
 入空行或 "minheight" 属性增加高度。
 
-弹窗宽度默认等于缓冲区里最长行 (即便该行未显示) 的长度。这样，在弹窗内滚动时宽
+弹窗宽度缺省等于缓冲区里最长行 (即便该行未显示) 的长度。这样，在弹窗内滚动时宽
 度保持不变。可由 "maxwidth" 属性限制最大宽度，当缓冲区可能包含长文本行时推荐此
 设置。可用补空格或 "minwidth" 属性增加宽度。
 
@@ -174,10 +174,16 @@ Ex 命令输出导致屏幕向上滚动时，弹窗会跟随移动，避免遮�
 - 终端内程序输出文本时终端会自动扩容。可通过 "maxheight" 和 "maxwidth" 参数限
   制最大尺寸。
 
-要在弹窗中运行终端，可先创建隐藏终端，再将缓冲区号传给 popup_create()。示例:
-<code class="example">        hi link Terminal Search</code>
-<code class="example">        let buf = term_start(['picker', 'Something'], #{hidden: 1, term_finish: 'close'})</code>
-<code class="example">        let winid = popup_create(buf, #{minwidth: 50, minheight: 20})</code>
+要在弹窗中运行终端，可先创建隐藏终端，再将缓冲区号传给  <a href="popup.html#popup_create()">popup_create()</a> 。示例:
+
+<code class="example">        vim9script</code>
+<code class="example">        hi PopupTerm ctermfg=7 ctermbg=4 guifg=White guibg=DarkBlue</code>
+<code class="example">        var bufnr: number = term_start(&amp;shell, {hidden: true,</code>
+<code class="example">          term_finish: 'close'})</code>
+<code class="example">        var winid: number = popup_create(bufnr, {minwidth: 50,</code>
+<code class="example">          border: [], highlight: 'PopupTerm', padding: [0, 1, 0, 1],</code>
+<code class="example">          callback: (_, _) =&gt; timer_start(0,</code>
+<code class="example">          (_) =&gt; execute($'bwipeout! {bufnr}'))})</code>
 <code class="example"></code>
 </section><hr class="doubleline" /><section class=inner>
 <h4>2. 函数                                                 <b class="vimtag"> <a name="popup-functions">popup-functions</a> </b></h4>
@@ -186,7 +192,7 @@ Ex 命令输出导致屏幕向上滚动时，弹窗会跟随移动，避免遮�
          <a href="popup.html#popup_atcursor()">popup_atcursor()</a>       在光标正上方创建弹窗，光标移开时自动关闭
          <a href="popup.html#popup_beval()">popup_beval()</a>          在鼠标位置上 (由 v:beval_ 系列变量记录) 创建弹
                                 窗，鼠标移开时自动关闭
-         <a href="popup.html#popup_notification()">popup_notification()</a>   弹出通知，默认停留三秒
+         <a href="popup.html#popup_notification()">popup_notification()</a>   弹出通知，缺省停留三秒
          <a href="popup.html#popup_dialog()">popup_dialog()</a>         创建居中弹窗，自带内边距和边框
          <a href="popup.html#popup_menu()">popup_menu()</a>           创建弹出菜单，供用户从列表中选择一项
 
@@ -213,7 +219,7 @@ Ex 命令输出导致屏幕向上滚动时，弹窗会跟随移动，避免遮�
          <a href="popup.html#popup_list()">popup_list()</a>           获取所有弹窗列表
 
 
-详 细 说 明                                     <b class="vimtag"> <a name="popup-function-details">popup-function-details</a> </b>
+详 细 说 明                                     <b class="vimtag"> <a name="popup-functions-details">popup-functions-details</a> </b>
 
 popup_atcursor(<code class="special">{what}</code>, <code class="special">{options}</code>)                       <b class="vimtag"> <a name="popup_atcursor()">popup_atcursor()</a> </b>
                 在光标正上方创建弹窗显示 <code class="special">{what}</code>，光标移开时自动关闭。相当于:
@@ -236,11 +242,11 @@ popup_atcursor(<code class="special">{what}</code>, <code class="special">{optio
 popup_beval(<code class="special">{what}</code>, <code class="special">{options}</code>)                          <b class="vimtag"> <a name="popup_beval()">popup_beval()</a> </b>
                 在悬停求值 (<a href="options.html#'ballooneval'">'ballooneval'</a>) 的鼠标位置上方创建弹窗显示 <code class="special">{what}</code>，
                 鼠标移开时自动关闭。相当于:
-<code class="example">                  let pos = screenpos(v:beval_winnr, v:beval_lnum, v:beval_col)</code>
+<code class="example">                  let sp = screenpos(v:beval_winnr, v:beval_lnum, v:beval_col)</code>
 <code class="example">                  call popup_create({what}, #{</code>
 <code class="example">                        \ pos: 'botleft',</code>
-<code class="example">                        \ line: pos.row - 1,</code>
-<code class="example">                        \ col: pos.col,</code>
+<code class="example">                        \ line: sp.row - 1,</code>
+<code class="example">                        \ col: sp.col,</code>
 <code class="example">                        \ mousemoved: 'WORD',</code>
 <code class="example">                        \ })</code>
                 可用 <code class="special">{options}</code> 覆盖缺省属性。
@@ -267,7 +273,7 @@ popup_close(<code class="special">{id}</code> [, <code class="special">{result}<
                 关闭弹窗 <code class="special">{id}</code>: 删除窗口。弹窗创建的新缓冲区也会被一并删除。
 
                 弹窗删除前，会调用关闭回调 (如有)。可选 <code class="special">{result}</code> 给出时，会作
-                为传入回调的第二个参数。省略时默认传入零值。
+                为传入回调的第二个参数。省略时缺省传入零值。
 
                 也可用作  <a href="eval.html#method">method</a> :
 <code class="example">                        GetPopup()-&gt;popup_close()</code>
@@ -528,8 +534,8 @@ popup_move(<code class="special">{id}</code>, <code class="special">{options}</c
 
                 返回类型: 无
 
-popup_notification(<code class="special">{what}</code>, <code class="special">{options}</code>)                    <b class="vimtag"> <a name="popup_notification()">popup_notification()</a> </b>
-                在 Vim 窗口顶部弹出通知消息 <code class="special">{what}</code>，默认停留 3 秒后自动消失。
+popup_notification(<code class="special">{what}</code>, <code class="special">{options}</code>)                   <b class="vimtag"> <a name="popup_notification()">popup_notification()</a> </b>
+                在 Vim 窗口顶部弹出通知消息 <code class="special">{what}</code>，缺省停留 3 秒后自动消失。
                 相当于:
 <code class="example">                        call popup_create({what}, #{</code>
 <code class="example">                                \ line: 1,</code>
@@ -754,9 +760,9 @@ POPUP_CREATE() 参 数                             <b class="vimtag"> <a name="p
         scrollbar       为 1 或真 (缺省) 时: 内容溢出时自动显示滚动条。
                         为零时: 始终不显示滚动条。详见  <a href="popup.html#popup-scrollbar">popup-scrollbar</a> 。
         scrollbarhighlight
-                        滚动条高亮组名。只应用其背景色。省略时默认为
+                        滚动条高亮组名。只应用其背景色。省略时缺省为
                          <a href="syntax.html#hl-PmenuSbar">hl-PmenuSbar</a> 。
-        thumbhighlight  滚动条拇指高亮组名。只应用其背景色。省略时默认为
+        thumbhighlight  滚动条拇指高亮组名。只应用其背景色。省略时缺省为
                          <a href="syntax.html#hl-PmenuThumb">hl-PmenuThumb</a> 。
         zindex          弹窗堆叠层级，缺省为 50。最小值是 1，最大值是 32000。
         mask            定义弹窗局部透明区域。包含坐标的二维列表。详见
@@ -780,18 +786,18 @@ POPUP_CREATE() 参 数                             <b class="vimtag"> <a name="p
                         为零时: 不高亮光标行。
                         缺省为零，但  <a href="popup.html#popup_menu()">popup_menu()</a>  缺省开启。
         filter          按键过滤回调 (过滤器)，详见  <a href="popup.html#popup-filter">popup-filter</a> 。
-        mapping         是否支持键映射。为 FALSE 时，如果弹窗可见且绑定
+        mapping         是否支持键盘映射。为 FALSE 时，如果弹窗可见且绑定
                         "filter" 时，按键暂时不经映射。缺省值为 TRUE。
         filtermode      过滤器生效的模式 (标志位同  <a href="builtin.html#hasmapto()">hasmapto()</a> ，外加 "a"):
-                                n       普通模式
-                                v       可视和选择模式
-                                x       可视模式
-                                s       选择模式
-                                o       操作符等待模式
-                                i       插入模式
-                                l       语言参数模式 ( <a href="change.html#r">r</a> 、 <a href="motion.html#f">f</a> 、 <a href="motion.html#t">t</a>  等)
-                                c       命令行模式
-                                a       全部模式
+                          n     普通模式
+                          v     可视和选择模式
+                          x     可视模式
+                          s     选择模式
+                          o     操作符等待模式
+                          i     插入模式
+                          l     语言参数模式 ( <a href="change.html#r">r</a> 、 <a href="motion.html#f">f</a> 、 <a href="motion.html#t">t</a>  等)
+                          c     命令行模式
+                          a     全部模式
                         缺省模式是 "a"。
         callback        弹窗关闭时触发的回调，配合  <a href="popup.html#popup_filter_menu()">popup_filter_menu()</a>  等过
                         滤器使用。详见  <a href="popup.html#popup-callback">popup-callback</a> 。
@@ -815,7 +821,7 @@ zindex 值 100。临时消息通知类弹窗建议使用 zindex 值 1000。
         end_lnum        文本结束行号
         end_col         文本结束后一列的列号；"length" 给出时，不用此字段；和
                         "col" 相等代表零宽度文本属性
-        id              用户定义的属性 ID；省略时默认为零
+        id              用户定义的属性 ID；省略时缺省为零
         type            文本属性类型名，需事先通过  <a href="textprop.html#prop_type_add()">prop_type_add()</a>  注册
 
 
@@ -983,7 +989,7 @@ Vim 内置标准过滤器  <a href="popup.html#popup_filter_menu()">popup_filter
 "opacity" 属性可使弹出窗口实现半透明效果。不透明度取值范围为 0 到 100:
     0           完全透明 - 弹窗背景不可见，下方文本完全显现。
     100         完全不透明 (缺省) - 弹窗无任何透明效果。
-    1–99       部分透明 - 弹窗背景与下方文本混合显示，两者都能部分看见。
+    1—99       部分透明 - 弹窗背景与下方文本混合显示，两者都能部分看见。
 
 透明效果需要 GUI 版本、开启 <a href="options.html#'termguicolors'">'termguicolors'</a> 或支持 256-色的终端环境。在少于
 256 色的终端上，本属性无效。

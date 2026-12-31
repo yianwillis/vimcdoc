@@ -33,7 +33,7 @@
 </header>
 <article id=outer>
 <section class=inner>
-<b class="vimtag"> <a name="cmdline.txt">cmdline.txt</a> </b>   适用于 Vim 9.2 版本。  最近更新: 2026年11月
+<b class="vimtag"> <a name="cmdline.txt">cmdline.txt</a> </b>   适用于 Vim 9.2 版本。  最近更新: 2026年12月
 
 
                   <code class="vim">VIM 参考手册  by Bram Moolenaar</code>
@@ -566,7 +566,6 @@ Ex 命令支持以 '"' 开头的注释。'"' 出现在行首时，忽略整行�
     :command
     :cscope
     :debug
-    :eval
     :folddoopen
     :folddoclosed
     :function
@@ -718,7 +717,7 @@ Ex 命令支持以 '"' 开头的注释。'"' 出现在行首时，忽略整行�
         '&gt;              最近一次可视选区的末行                     <b class="vimtag"> <a name=":'%3E">:'&gt;</a> </b>
         ''              最近一次跳转之前，或是上次执行  <a href="motion.html#m'">m'</a> / <a href="motion.html#m`">m`</a>        <b class="vimtag"> <a name=":''">:''</a> </b>
                         标记命令时的光标所在行 (但如果该位置不在
-                        当前缓冲区，则默认为第 1 行)
+                        当前缓冲区，则缺省为第 1 行)
         '"              上次离开本缓冲区时的光标所在行             <b class="vimtag"> <a name=":'quote">:'quote</a> </b>
         '^              上次退出插入模式时的光标所在行             <b class="vimtag"> <a name=":'^">:'^</a> </b>
         '.              上次缓冲区发生改变时的光标所在行           <b class="vimtag"> <a name=":'.">:'.</a> </b>
@@ -1107,9 +1106,9 @@ Ex 命令支持以 '"' 开头的注释。'"' 出现在行首时，忽略整行�
 如果经常出现本想输入 ":q" 却误敲成 "q:" 的情况，可映射 "q"，使其在命令行填入
 ":q" 而非打开命令行窗口，同时在宏录制进行时仍可结束录制:
 <code class="example"></code>
-<code class="example">        nnoremap &lt;expr&gt;&lt;script&gt; q reg_recording() != '' ? 'q' : '&lt;SID&gt;*qmode*'</code>
-<code class="example">        nnoremap &lt;SID&gt;*qmode*: :&lt;C-U&gt;q</code>
-<code class="example">        nnoremap &lt;SID&gt;*qmode*  q</code>
+<code class="example">        nnoremap &lt;expr&gt;&lt;script&gt; q reg_recording() != '' ? 'q' : '&lt;SID&gt;_qmode_'</code>
+<code class="example">        nnoremap &lt;SID&gt;_qmode_: :&lt;C-U&gt;q</code>
+<code class="example">        nnoremap &lt;SID&gt;_qmode_  q</code>
 
 <code class="note">注意</code>现在使用 "qa" 开始宏录制时会等待 <a href="options.html#'timeoutlen'">'timeoutlen'</a>，因为 "q" 变成了更长映射序列
 的起始。
@@ -1126,7 +1125,7 @@ Ex 命令支持以 '"' 开头的注释。'"' 出现在行首时，忽略整行�
 窗口打开后，会自动加载命令行历史记录。最后一行是当前正在命令行输入的内容。窗口
 首列字符代表正在编辑的命令行类型，见  <a href="cmdline.html#cmdwin-char">cmdwin-char</a> 。
 
-除非置位 <a href="options.html#'insertmode'">'insertmode'</a> 选项，否则 Vim 打开命令行窗口默认进入普通模式。
+除非置位 <a href="options.html#'insertmode'">'insertmode'</a> 选项，否则 Vim 打开命令行窗口缺省进入普通模式。
                                                                 <b class="vimtag"> <a name="E1292">E1292</a> </b>
 同一时刻只能打开一个命令行窗口，无法同时开启多个。
 
@@ -1194,8 +1193,8 @@ Ex 命令支持以 '"' 开头的注释。'"' 出现在行首时，忽略整行�
 <code class="example">        au CmdwinEnter [:&gt;] nunmap &lt;Tab&gt;</code>
 可将这些命令放入 vimrc 文件。
 
-在命令行窗口里，无法使用鼠标将光标移到另一个窗口，或拖动其他窗口的状态栏。但可
-以拖动命令行窗口自身的状态栏及其上方窗口的状态栏。这样就可以调整命令行窗口的大
+在命令行窗口里，无法使用鼠标将光标移到另一个窗口，或拖动其他窗口的状态行。但可
+以拖动命令行窗口自身的状态行及其上方窗口的状态行。这样就可以调整命令行窗口的大
 小，但其他窗口此时无法调整大小。
 
  <a href="builtin.html#getcmdwintype()">getcmdwintype()</a>  函数返回正在编辑的命令行的类型，可用值见  <a href="cmdline.html#cmdwin-char">cmdwin-char</a> 。
@@ -1253,14 +1252,17 @@ Ex 命令支持以 '"' 开头的注释。'"' 出现在行首时，忽略整行�
 <code class="example"></code>
 <code class="example">        set findfunc=Find</code>
 <code class="example">        let s:filescache = []</code>
-<code class="example">        func Find(arg, _)</code>
-<code class="example">          if empty(s:filescache)</code>
-<code class="example">            autocmd CmdlineLeave : ++once let s:filescache = []</code>
-<code class="example">            let s:filescache = expand('**', 1, 1)</code>
-<code class="example">            call filter(s:filescache, '!isdirectory(v:val)')</code>
+<code class="example">        function! Find(cmdarg, cmdcomplete) abort</code>
+<code class="example">          let l:files = s:filescache</code>
+<code class="example">          if empty(l:files)</code>
+<code class="example">            let l:files = filter(expand('**', 1, 1), {_, v -&gt; !isdirectory(v)})</code>
+<code class="example">            if a:cmdcomplete</code>
+<code class="example">              let s:filescache = l:files</code>
+<code class="example">              autocmd CmdlineLeave : ++once let s:filescache = []</code>
+<code class="example">            endif</code>
 <code class="example">          endif</code>
-<code class="example">          return empty(a:arg) ? s:filescache : matchfuzzy(s:filescache, a:arg)</code>
-<code class="example">        endfunc</code>
+<code class="example">          return empty(a:cmdarg) ? l:files : matchfuzzy(l:files, a:cmdarg)</code>
+<code class="example">        endfunction</code>
 <code class="example"></code>
  <code class="badlink">:Grep</code>  命令用于搜索匹配指定模式的文本行，并在用户键入时动态更新搜索结果 (输入
 两个字符后触发；<code class="note">注意</code>: 需要下一小节里提供的  <a href="autocmd.html#CmdlineLeavePre">CmdlineLeavePre</a>  自动命令支持):
