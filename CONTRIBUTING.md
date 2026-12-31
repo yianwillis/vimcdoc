@@ -57,6 +57,8 @@
 
 11. 关于 note, Note 的翻译：视情况而定，可译为 "注意" 或 "备注"。
 
+12. 数值或序号的起止使用一字线 "—"，两侧不留空格，例如 "1—99"、"第 7—11 行"。以下情况仍用半角连字符: 被引号或代码体限定的字面值 (如 "col 2-9")、编码名 (如 "iso-8859-1")、标准号 (如 "CNS 11643-1993")、字符集或正则的取值区间 (如 "48-57"、"[0-7]")。上游英文原文用作小节标记的行首 en dash (如 vim9 的 "– Strict Boolean Expressions ~") 原样保留，不要改写为 "-" 或 "*"。
+
 ---
 
 ## 术 语 译 法
@@ -89,7 +91,7 @@
 | blob                           | blob                            |
 | block                          | 块                              |
 | boolean                        | 布尔                            |
-| brace                          | 括号                            |
+| brace                          | 花括号 (小/中/大括号 连用除外)  |
 | bracket                        | 方括号                          |
 | break                          | 打断 (撤销序列)                 |
 | buffer                         | 缓冲区                          |
@@ -103,14 +105,18 @@
 | comment                        | 注释                            |
 | completion, complete           | 补全                            |
 | console                        | 控制台                          |
-| copy                           | 复制                            |
+| copy                           | 复制 (名词用「副本」)           |
+| copy()/deepcopy()              | 浅副本 / 完整副本               |
 | count                          | 计数 (普通命令前缀)             |
-| cursor                         | 光标                            | 
+| cursor                         | 光标                            |
 | cut                            | 剪切                            |
 | debugger                       | 调试器                          |
+| default                        | 缺省                            |
 | diff                           | 比较                            |
+| dict / dictionary              | 字典 (数据类型) / 词典 (词表)   |
 | digraph                        | 二合字母                        |
 | double-width (character)       | 双宽 (字符)                     |
+| drag                           | 拖动                            |
 | dump                           | 转储                            |
 | emoji                          | 表情符号                        |
 | encoding                       | 编码                            |
@@ -128,6 +134,7 @@
 | format                         | 格式化 (程序)、排版 (普通文本)  |
 | global identifier              | 全局标识符                      |
 | hebrew                         | 希伯来语                        |
+| highlight                      | 高亮                            |
 | home directory                 | (用户) 主目录                   |
 | identifier                     | 标识符                          |
 | included file                  | 头文件 (C/C++)、包含文件 (其他) |
@@ -178,7 +185,7 @@
 | ruler                          | 标尺                            |
 | sandbox                        | 沙盘                            |
 | scope                          | 作用域                          |
-| scroll                         | 滚屏                            |
+| scroll                         | 滚动                            |
 | section                        | 小节                            |
 | sentence                       | 句子                            |
 | session                        | 会话                            |
@@ -187,8 +194,10 @@
 | shell                          | 外壳                            |
 | shell script                   | 外壳脚本                        |
 | shiftwidth                     | shiftwidth                      |
+| shorten(ed) command            | 简写                            |
 | socket                         | 套接字                          |
 | source (script)                | 执行或载入 (取决于语义)         |
+| statusline                     | 状态行                          |
 | substitute                     | 替代 (专指 :s 命令)             |
 | suspend                        | 挂起                            |
 | swap file                      | 交换文件                        |
@@ -199,7 +208,7 @@
 | thesaurus                      | 同义词字典                      |
 | timer                          | 定时器                          |
 | timestamp                      | 时间戳                          |
-| toolbar                        | 工具条                          |
+| toolbar                        | 工具栏                          |
 | tooltip                        | 提示                            |
 | undo                           | 撤销                            |
 | verbose                        | 详细                            |

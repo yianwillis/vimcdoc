@@ -1,4 +1,4 @@
-*popup.txt*	适用于 Vim 9.2 版本。  最近更新: 2026年10月
+*popup.txt*	适用于 Vim 9.2 版本。  最近更新: 2026年12月
 
 
 		  VIM 参考手册	by Bram Moolenaar
@@ -14,7 +14,7 @@
    弹出缓冲区和窗口		|popup-buffer|
    弹出窗口中运行终端		|popup-terminal|
 2. 函数				|popup-functions|
-   详细说明			|popup-function-details|
+   详细说明			|popup-functions-details|
 3. 用法				|popup-usage|
    popup_create() 参数		|popup_create-arguments|
    弹窗文本属性			|popup-props|
@@ -67,10 +67,10 @@
 
 窗 口 位 置 和 大 小					*popup-position*
 
-弹窗高度默认等于缓冲区回绕后的行数。可由 "maxheight" 属性限制最大高度。可用插
+弹窗高度缺省等于缓冲区回绕后的行数。可由 "maxheight" 属性限制最大高度。可用插
 入空行或 "minheight" 属性增加高度。
 
-弹窗宽度默认等于缓冲区里最长行 (即便该行未显示) 的长度。这样，在弹窗内滚动时宽
+弹窗宽度缺省等于缓冲区里最长行 (即便该行未显示) 的长度。这样，在弹窗内滚动时宽
 度保持不变。可由 "maxwidth" 属性限制最大宽度，当缓冲区可能包含长文本行时推荐此
 设置。可用补空格或 "minwidth" 属性增加宽度。
 
@@ -140,10 +140,16 @@ Ex 命令输出导致屏幕向上滚动时，弹窗会跟随移动，避免遮�
 - 终端内程序输出文本时终端会自动扩容。可通过 "maxheight" 和 "maxwidth" 参数限
   制最大尺寸。
 
-要在弹窗中运行终端，可先创建隐藏终端，再将缓冲区号传给 popup_create()。示例: >
-	hi link Terminal Search
-	let buf = term_start(['picker', 'Something'], #{hidden: 1, term_finish: 'close'})
-	let winid = popup_create(buf, #{minwidth: 50, minheight: 20})
+要在弹窗中运行终端，可先创建隐藏终端，再将缓冲区号传给 |popup_create()|。示例:
+>vim9
+	vim9script
+	hi PopupTerm ctermfg=7 ctermbg=4 guifg=White guibg=DarkBlue
+	var bufnr: number = term_start(&shell, {hidden: true,
+	  term_finish: 'close'})
+	var winid: number = popup_create(bufnr, {minwidth: 50,
+	  border: [], highlight: 'PopupTerm', padding: [0, 1, 0, 1],
+	  callback: (_, _) => timer_start(0,
+	  (_) => execute($'bwipeout! {bufnr}'))})
 
 ==============================================================================
 2. 函数							*popup-functions*
@@ -153,7 +159,7 @@ Ex 命令输出导致屏幕向上滚动时，弹窗会跟随移动，避免遮�
 	|popup_atcursor()|	在光标正上方创建弹窗，光标移开时自动关闭
 	|popup_beval()|		在鼠标位置上 (由 v:beval_ 系列变量记录) 创建弹
 				窗，鼠标移开时自动关闭
-	|popup_notification()|	弹出通知，默认停留三秒
+	|popup_notification()|	弹出通知，缺省停留三秒
 	|popup_dialog()|	创建居中弹窗，自带内边距和边框
 	|popup_menu()|		创建弹出菜单，供用户从列表中选择一项
 
@@ -180,7 +186,7 @@ Ex 命令输出导致屏幕向上滚动时，弹窗会跟随移动，避免遮�
 	|popup_list()|		获取所有弹窗列表
 
 
-详 细 说 明					*popup-function-details*
+详 细 说 明					*popup-functions-details*
 
 popup_atcursor({what}, {options})			*popup_atcursor()*
 		在光标正上方创建弹窗显示 {what}，光标移开时自动关闭。相当于: >
@@ -203,11 +209,11 @@ popup_atcursor({what}, {options})			*popup_atcursor()*
 popup_beval({what}, {options})				*popup_beval()*
 		在悬停求值 ('ballooneval') 的鼠标位置上方创建弹窗显示 {what}，
 		鼠标移开时自动关闭。相当于: >
-		  let pos = screenpos(v:beval_winnr, v:beval_lnum, v:beval_col)
+		  let sp = screenpos(v:beval_winnr, v:beval_lnum, v:beval_col)
 		  call popup_create({what}, #{
 			\ pos: 'botleft',
-			\ line: pos.row - 1,
-			\ col: pos.col,
+			\ line: sp.row - 1,
+			\ col: sp.col,
 			\ mousemoved: 'WORD',
 			\ })
 <		可用 {options} 覆盖缺省属性。
@@ -234,7 +240,7 @@ popup_close({id} [, {result}])				*popup_close()*
 		关闭弹窗 {id}: 删除窗口。弹窗创建的新缓冲区也会被一并删除。
 
 		弹窗删除前，会调用关闭回调 (如有)。可选 {result} 给出时，会作
-		为传入回调的第二个参数。省略时默认传入零值。
+		为传入回调的第二个参数。省略时缺省传入零值。
 
 		也可用作 |method|: >
 			GetPopup()->popup_close()
@@ -495,8 +501,8 @@ popup_move({id}, {options})				*popup_move()*
 <
 		返回类型: 无
 
-popup_notification({what}, {options})			 *popup_notification()*
-		在 Vim 窗口顶部弹出通知消息 {what}，默认停留 3 秒后自动消失。
+popup_notification({what}, {options})			*popup_notification()*
+		在 Vim 窗口顶部弹出通知消息 {what}，缺省停留 3 秒后自动消失。
 		相当于: >
 			call popup_create({what}, #{
 				\ line: 1,
@@ -722,9 +728,9 @@ POPUP_CREATE() 参 数				 *popup_create-arguments*
 	scrollbar	为 1 或真 (缺省) 时: 内容溢出时自动显示滚动条。
 			为零时: 始终不显示滚动条。详见 |popup-scrollbar|。
 	scrollbarhighlight
-			滚动条高亮组名。只应用其背景色。省略时默认为
+			滚动条高亮组名。只应用其背景色。省略时缺省为
 			|hl-PmenuSbar|。
-	thumbhighlight  滚动条拇指高亮组名。只应用其背景色。省略时默认为
+	thumbhighlight  滚动条拇指高亮组名。只应用其背景色。省略时缺省为
 			|hl-PmenuThumb|。
 	zindex		弹窗堆叠层级，缺省为 50。最小值是 1，最大值是 32000。
 	mask		定义弹窗局部透明区域。包含坐标的二维列表。详见
@@ -748,18 +754,18 @@ POPUP_CREATE() 参 数				 *popup_create-arguments*
 			为零时: 不高亮光标行。
 			缺省为零，但 |popup_menu()| 缺省开启。
 	filter		按键过滤回调 (过滤器)，详见 |popup-filter|。
-	mapping		是否支持键映射。为 FALSE 时，如果弹窗可见且绑定
+	mapping		是否支持键盘映射。为 FALSE 时，如果弹窗可见且绑定
 			"filter" 时，按键暂时不经映射。缺省值为 TRUE。
 	filtermode	过滤器生效的模式 (标志位同 |hasmapto()|，外加 "a"):
-				n	普通模式
-				v	可视和选择模式
-				x	可视模式
-				s	选择模式
-				o	操作符等待模式
-				i	插入模式
-				l	语言参数模式 (|r|、|f|、|t| 等)
-				c	命令行模式
-				a	全部模式
+			  n	普通模式
+			  v	可视和选择模式
+			  x	可视模式
+			  s	选择模式
+			  o	操作符等待模式
+			  i	插入模式
+			  l	语言参数模式 (|r|、|f|、|t| 等)
+			  c	命令行模式
+			  a	全部模式
 			缺省模式是 "a"。
 	callback	弹窗关闭时触发的回调，配合 |popup_filter_menu()| 等过
 			滤器使用。详见 |popup-callback|。
@@ -783,7 +789,7 @@ zindex 值 100。临时消息通知类弹窗建议使用 zindex 值 1000。
 	end_lnum	文本结束行号
 	end_col		文本结束后一列的列号；"length" 给出时，不用此字段；和
 			"col" 相等代表零宽度文本属性
-	id		用户定义的属性 ID；省略时默认为零
+	id		用户定义的属性 ID；省略时缺省为零
 	type		文本属性类型名，需事先通过 |prop_type_add()| 注册
 
 
@@ -951,7 +957,7 @@ Vim 内置标准过滤器 |popup_filter_menu()| 和 |popup_filter_yesno()|。
 "opacity" 属性可使弹出窗口实现半透明效果。不透明度取值范围为 0 到 100:
     0		完全透明 - 弹窗背景不可见，下方文本完全显现。
     100		完全不透明 (缺省) - 弹窗无任何透明效果。
-    1–99	部分透明 - 弹窗背景与下方文本混合显示，两者都能部分看见。
+    1—99	部分透明 - 弹窗背景与下方文本混合显示，两者都能部分看见。
 
 透明效果需要 GUI 版本、开启 'termguicolors' 或支持 256-色的终端环境。在少于
 256 色的终端上，本属性无效。

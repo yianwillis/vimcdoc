@@ -1,5 +1,6 @@
 *builtin.txt*	适用于 Vim 9.2 版本。  最近更新: 2026年12月
 
+
 		  VIM 参考手册	by Bram Moolenaar
 				译者: Willis
 
@@ -9,15 +10,15 @@
 注意: 编译时如果关闭了表达式求值。内置函数也将不可用。见 |+eval| 和
 |no-eval-feature|。
 
-按用途分类的函数列表，可见 |function-list|。
+按用途分类的函数列表，可见 |functions-lists|。
 
-1. 概览					|builtin-function-list|
-2. 详述					|builtin-function-details|
+1. 概览					|builtin-functions-list|
+2. 详述					|builtin-functions-details|
 3. 特性列表				|feature-list|
 4. 字符串里的模式匹配			|string-match|
 
 ==============================================================================
-1. 概览						*builtin-function-list*
+1. 概览						*builtin-functions-list*
 
 在函数名上使用 CTRL-] 跳转到完整的功能说明。
 
@@ -27,11 +28,11 @@ abs({expr})			浮点/数值
 					{expr} 的绝对值
 acos({expr})			浮点	{expr} 的反余弦值
 add({object}, {item})		列表/blob
-					在 {object} 末尾附加项目 {item}
+					在 {object} 末尾追加项目 {item}
 and({expr}, {expr})		数值	按位与
-append({lnum}, {text})		数值	在当前缓冲区第 {lnum} 行下附加 {text}
+append({lnum}, {text})		数值	在当前缓冲区第 {lnum} 行下追加 {text}
 appendbufline({buf}, {lnum}, {text})
-				数值	在缓冲区 {buf} 行 {lnum} 下附加 {text}
+				数值	在缓冲区 {buf} 行 {lnum} 下追加 {text}
 argc([{winid}])			数值	全局或指定窗口的局部参数列表的文件数目
 argidx()			数值	参数列表的当前索引
 arglistid([{winid} [, {tabnr}]])
@@ -141,7 +142,7 @@ complete_check()		数值	补全时检查输入键
 complete_info([{what}])		字典	获取当前补全信息
 confirm({msg} [, {choices} [, {default} [, {type}]]])
 				数值	让用户选择，返回选项的序号
-copy({expr})			可变	构造 {expr} 的浅备份
+copy({expr})			可变	构造 {expr} 的浅副本
 cos({expr})			浮点	{expr} 的余弦值
 cosh({expr})			浮点	{expr} 的双曲余弦值
 count({comp}, {expr} [, {ic} [, {start}]])
@@ -152,7 +153,7 @@ cursor({lnum}, {col} [, {off}])
 				数值	定位光标到位置 {lnum}，{col}，{off}
 debugbreak({pid})		数值	中断待调试的进程
 cursor({list})			数值	移动光标到 {list} 里的位置
-deepcopy({expr} [, {noref}])	可变	构造 {expr} 的完整备份
+deepcopy({expr} [, {noref}])	可变	构造 {expr} 的完整副本
 delete({fname} [, {flags}])	数值	删除文件或目录 {fname}
 deletebufline({buf}, {first} [, {last}])
 				数值	删除缓冲区 {buf} 中的一行或多行
@@ -201,7 +202,7 @@ findfile({name} [, {path} [, {count}]])
 					在 {path} 里查找文件 {name}
 flatten({list} [, {maxdepth}])	列表	展平 {list}，最多到 {maxdepth} 层
 flattennew({list} [, {maxdepth}])
-				列表	展平 {list}，先创建备份再进行
+				列表	展平 {list}，先创建副本再进行
 float2nr({expr})		数值	取浮点数 {expr} 的整数部分，转换为数值
 floor({expr})			浮点	{expr} 向下取整
 fmod({expr1}, {expr2})		浮点	{expr1} / {expr2} 的浮点余数
@@ -217,7 +218,7 @@ foldtextresult({lnum} [, {winid}])
 foreach({expr1}, {expr2})	列表/元组/字典/blob/字符串
 					对 {expr1} 里的每个项目计算 {expr2}
 foreground()			无	把 Vim 窗口带到前台
-fullcommand({name} [, {vim9}])	字符串	获取命令缩写 {name} 的完整命令名
+fullcommand({name} [, {vim9}])	字符串	获取简写命令 {name} 的完整命令名
 funcref({name} [, {arglist}] [, {dict}])
 				函数引用
 					函数 {name} 的引用
@@ -816,115 +817,298 @@ writefile({object}, {fname} [, {flags}])
 xor({expr}, {expr})		数值	按位异或
 
 ==============================================================================
-2. 详述						*builtin-function-details*
+2. 详述						*builtin-functions-details*
 
-此处并不包含所有函数，有些特定功能的函数移到了相应的单独帮助文件里。
-返回类型指定 |Vim9-script| 使用的类型，见 |vim9-types|
+并非所有函数都在此处列出。涵盖特定功能的函数见:
+	|assert-functions-details|
+	|channel-functions-details|
+	|popup-functions-details|
+	|sign-functions-details|
+	|terminal-functions-details|
+	|test-functions-details|
+	|text-prop-functions-details|
+
+返回值类型给出的是 |Vim9-script| 中使用的类型 -- 见 |vim9-types|。
+
+						*builtin-functions-errors*
+如果内置函数的参数类型不正确:
+- Vim9 脚本通常会给出相应的 "不能将 {type} 作 {type} 使用" 或 "参数 {nr} 应为
+  {type} 类型" 错误。示例见 |vim9-builtin-functions-errors|。
+- 老式 Vim 脚本会在可能的情况下进行转换，例如将 |Number| 转换为 |String|、将
+  |String| 转换为 |Number| (非数值文本转为 0)，以及将 |Special| 转换为其名或
+  0/1。否则会给出相应的错误，通常为 "不能将 {type} 作 {type} 使用"。
+  示例:
+>vim
+	echo abs(function('tr'))    |	" E703: 不能将函数引用作数值使用
+	echo setqflist(1)	    |	" E714: 需要列表类型
+	echo getqflist([])	    |	" E715: 需要字典类型
+	echo abs({})		    |	" E728: 不能将字典作数值使用
+	echo str2nr(function('tr')) |	" E729: 不能将函数引用作字符串使用
+	echo substitute([1],
+	  \ '', '', '')		    |	" E730: 不能将列表作字符串使用
+	echo strchars({})	    |	" E731: 不能将字典作字符串使用
+	echo abs([])		    |	" E745: 不能将列表作数值使用
+	echo and(1.5, 1)	    |	" E805: 不能将浮点数作数值使用
+	echo sin(0z00)		    |	" E808: 需要数值或浮点数
+	echo add({}, 1)		    |	" E897: 需要列表或 Blob
+	echo abs(test_null_job())   |	" E910: 不能将作业作数值使用
+	echo abs(
+	  \ test_null_channel())    |	" E913: 不能将通道作数值使用
+	echo abs(0z00)		    |	" E974: 不能将 Blob 作数值使用
+	echo str2nr(0z12)	    |	" E976: 不能将 Blob 作浮点数使用
+	echo strchars('a', 2)	    |	" E1023: 不能将数值作布尔值使用: 2
+	echo and((8, ), 1)	    |	" E1520: 不能将元组作数值使用
+
+说明:
+- 在 Vim9 脚本中，某些函数会报出通常认为只会在老式 Vim 脚本中出现的错误 (反之
+  亦然)。例如:
+>vim
+	vim9cmd echo get([1, 2], [])	 # E745: 不能将列表作数值使用
+<
+  在 Vim9 脚本中，|E745| 可能会让人意外，因为如果所用参数不是 |Number|，更常见
+  的错误是 |E1210| ("参数 2 需要数值")。
+  老式 Vim 脚本的一例:
+>vim
+	echo strutf16len ('a', '1')	|" E1212: 参数 2 需要布尔值
+<
+  此处用户可能会错误期待 "1" 会如同 |strchars()| 所做的那样，自动转换为 1。
+- 内置函数出错时 (仅在老式 Vim 脚本中发生) 的返回值各不相同。具体返回值会在相
+  关适用函数的文档条目中列出。
+- 有些函数可能给出函数专用错误，例如在老式 Vim 脚本中，|filter()| 或 |map()|
+  如果使用数值参数，会报错 |E1250|。具体错误也会在相应函数条目中说明。
+
 
 abs({expr})						*abs()*
-		返回 {expr} 的绝对值。当 {expr} 计算结果为 |Float| 时，abs()
-		返回 |Float|。而当 {expr} 可转换为 |Number| 时，abs() 返回
-		|Number|。否则报错并返回 -1。
-		示例: >
-			echo abs(1.456)
-<			1.456  >
-			echo abs(-5.456)
-<			5.456  >
-			echo abs(-4)
-<			4
+		返回 {expr} 的绝对值。
+		当 {expr} 求值结果为浮点数时，abs() 返回浮点数。而当 {expr} 可
+		转换为数值时，abs() 返回数值。
+		示例:
+>vim9
+		  vim9script
+		  echo abs(1.456)	# 1.456
+		  echo abs(-890)	# 890
+		  echo -2026.0->abs()	# 2026.0
+<
+		如果 {expr} 不是浮点数或数值类型:
+		- 老式 Vim 脚本会尽可能将其自动转换为数值 (如字符串 "-5")，如
+		  果转换失败，报类型特定错误 (如列表类型会报 |E745|)，并返回
+		  -1。
+		- Vim9 脚本会报 |E1219|。
 
-		也可用作 |method|: >
+		也可用作 |method| (如上方 Vim9 脚本示例的末行所示): >
 			Compute()->abs()
 <
 		返回类型: |Number| 或 |Float|，取决于 {expr}
 
 
 acos({expr})						*acos()*
-		返回 {expr} 的反余弦值，类型为 |Float|，范围在 [0, pi] 弧度之
-		间。
-		{expr} 的计算结果必须是 [-1, 1] 区间内的 |Float| 或 |Number|。
-		否则 acos() 返回 "nan"。
-		示例: >
-			:echo acos(0)
-<			1.570796 >
-			:echo acos(-0.5)
-<			2.094395
+		返回 {expr} 的反余弦值，以弧度表示。返回值为 [0, pi] 间的浮点
+		数。
+		{expr} 的求值结果必须是 [-1, 1] 区间内的浮点数或数值。
+		如果超出该区间，返回 "nan"。
+		示例:
+>vim9
+		  vim9script
+		  echo acos(0)		# 1.570796
+		  echo acos(-0.5)	# 2.094395
+		  echo 1.1->acos()	# nan
+<
+		如果 {expr} 不是浮点数或数值类型:
+		- 老式 Vim 脚本会报错 |E808| 并返回 0.0。
+		- Vim9 脚本会报 |E1219|。
 
-		也可用作 |method|: >
+		也可用作 |method| (如上方 Vim9 脚本示例的末行所示): >
 			Compute()->acos()
 <
 		返回类型: |Float|
 
 
 add({object}, {expr})					*add()*
-		在 |List| 或 |Blob| {object} 末尾附加项目 {expr}。返回新生成的
-		|List| 或 |Blob|。例如: >
-			:let alist = add([1, 2, 3], item)
-			:call add(mylist, "woodstock")
-<		注意 如果 {expr} 是 |List|，它被作为单个项目追加。
-		|extend()| 则可用来连接 |List|。
-		{object} 是 |Blob| 时，{expr} 必须是数值。
-		|insert()| 可用来在其他位置插入项目。
-		如果 {object} 不是 |List| 或 |Blob|，返回 1。
-
-		也可用作 |method|: >
-			mylist->add(val1)->add(val2)
+		在列表或 Blob 类型 {object} 的末尾追加项目 {expr}。返回新生成
+		的列表或 Blob。
+<		{expr} 为列表时，会被作为单个项目追加。
+		{object} 为 Blob 时，{expr} 必须是数值。
+		注意 可用 |extend()| 对列表进行连接，而用 |insert()| 在其他位
+		置插入项目。
+		示例:
+>vim9
+		  vim9script
+		  var mylist: list<any> = add([1, 2], 3)
+		  var myblob: blob = add(0z3132, 0x33)
+		  echo (mylist, myblob)		# ([1, 2, 3], 0z313233)
+		  echo mylist->add(4)		# [1, 2, 3, 4]
 <
-		返回类型: list<{type}> (取决于输入的 |List|) 或 |Blob|
+		如果 {object} 不是列表或 Blob 类型:
+		- 老式 Vim 脚本会报错 |E897| 并返回 1。
+		- Vim9 脚本会报 |E1226|。
+
+		也可用作 |method| (如上方 Vim9 脚本示例的末行所示): >
+			GetList()->add({expr})
+			GetBlob()->add({expr})
+<
+		返回类型: list<{type}> (取决于输入的列表项类型) 或 |Blob|
 
 
-and({expr}, {expr})					*and()*
-		对两个参数进行按位与。参数会被转换为数值。参数如果是列表、字典
-		或浮点数会报错。
+and({expr1}, {expr2})					*and()*
+		对两个参数进行按位与。
+		老式 Vim 脚本会尽可能将 {expr1} 和 {expr2} 转换为数值。如果转
+		换失败，返回类型特定错误，且:
+		- 如果仅有其中一个参数可被转换，返回该数值。
+		- 如果两者都无法转换，返回 -1。
+		在 Vim9 脚本中，如果 {expr1} 或 {expr2} 的求值结果不是数值，报
+		|E1210|。
 		另见 |or()| 和 |xor()|。
-		示例: >
-			:let flag = and(bits, 0x80)
-<		也可用作 |method|: >
-			:let flag = bits->and(0x80)
+		示例:
+>vim9
+		  vim9script
+		  echo and(9, 3)				# 1
+		  echo and(0b1100, 0b1010)			# 8
+		  echo printf('0x%x', and(0x1234, 0x00ff))	# 0x34
+		  echo 0b1100->and(0b1010)->printf("0b%0b")	# 0b1000
+<
+		也可用作 |method| (如上方 Vim9 脚本示例的末行所示): >
+			GetNumber()->and({expr2})
 <
 		返回类型: |Number|
 
 
 append({lnum}, {text})					*append()*
-		当 {text} 为 |List| 时: 把 |List| 里的每个项目作为单独的文本
-		行，附加到当前缓冲区第 {lnum} 行之下。
-		否则，把 {text} 作为单个文本行，附加到当前缓冲区第 {lnum} 行之
+		当 {text} 为列表时: 将每个列表项作为单独的文本行，将所有文本行
+		追加到当前缓冲区第 {lnum} 行之下。
+		否则，将 {text} 作为单个文本行，追加到当前缓冲区第 {lnum} 行之
 		下。
-		接受任何项目，并会被转换为字符串。
-		{lnum} 可为零，用于在第一行前插入一行。
+		接受所有类型的项目，且都会被自动转换为字符串。
+		{lnum} 可为零，用于在缓冲区首行前插入文本。
 		{lnum} 的用法可见 |getline()|。
-		如果失败 ({lnum} 越界或内存溢出)，返回 1，成功则返回 0。{text}
-		为空列表时，不管 {lnum} 为何，总返回零。
-		|Vim9| 脚本中非法参数或负数会报错。例如: >
-			:let failed = append(line('$'), "# THE END")
-			:let failed = append(0, ["Chapter 1", "the beginning"])
+		成功时返回 0，失败则返回 1。
+		示例 -- 新建缓冲区，通过列表追加两行，然后通过字符串追加一行。
+		第三次追加调用会失败，但不报错。最后，将前面调用的返回值列表作
+		为字符串追加到缓冲区。
+>vim9
+		  vim9script
+		  new
+		  var a: number = append(0, ['A Story', 'Once upon a time'])
+		  var z: number = append('$', "THE END")
+		  var x: number = append(90, 'After the end!')
+		  [a, z, x]->string()->append('$')	# [0, 0, 1]
+<
+		如果 {lnum} 大于缓冲区总行数，返回 1，不报错，也不实际追加。
+		如果 {lnum} 为负值:
+		- 老式 Vim 脚本返回 1 且不报错。
+		- Vim9 脚本报 |E966|。
+		如果 {lnum} 不是数值或字符串:
+		- 老式 Vim 脚本会将 |Special| 转换为数值，否则返回 1，且报类型
+		  特定错误。
+		- Vim9 脚本报 |E1220|。
+		如果 {lnum} 为字符串但不对应合法行号位置 (见 |getline()|):
+		- 老式 Vim 脚本会将其视作 0，从而使 {text} 在首行前插入。
+		- Vim9 脚本报 |E1209|，包括 "1" 这样的字符串，老式 Vim 脚本则
+		  接受此类格式。
+		如果 {text} 为空列表，返回 0。
+		如果缓冲区不可修改，报 |E21|，老式 Vim 脚本同时会返回 1。
+		示例:
+>vim
+		  " {lnum} 为负值
+		  let s:neg = append(-99, 'no') | echo s:neg
+		  " 1
+		  vim9cmd append(-99, 'no')
+		  " E966: 无效行号: -99
 
-<		也可用作列表的 |method|，基是作为第二个参数传递的: >
+		  " 无效 {lnum}
+		  vim9cmd append("%", 'no')
+		  " E1209: 行号值 "%" 无效
+
+		  " 不可修改缓冲区 (包括本帮助缓冲区)
+		  vim9cmd append("$", 'no')
+		  " E21: 无法修改，因为选项 'modifiable' 已关闭
+<
+		也可在列表或字符串后用作 |method| (如上方 Vim9 脚本示例的末行
+		所示)。基是作为第二个参数传递的: >
 			mylist->append(lnum)
+			mystring->append(lnum)
 <
 		返回类型: |Number|
 
 
 appendbufline({buf}, {lnum}, {text})			*appendbufline()*
-		类似于 |append()|，但在指定缓冲区 {buf} 中附加文本。
+		类似于 |append()|，但在指定缓冲区 {buf} 中追加文本。
 
 		本函数只能用于已加载的缓冲区。如有必要，可先调用 |bufload()|。
 
 		{buf} 的用法见 |bufname()|。
 
-		{lnum} 是行号，在其下附加文本。注意 使用 |line()| 会引用当前缓
-		冲区而非正在追加的缓冲区。"$" 可用来附加于缓冲区末尾。除此以
-		外，不支持其他字符串值。
-
+		{lnum} 是行号，在其下追加文本。注意 使用 |line()| 会引用当前缓
+		冲区而非正在追加的缓冲区。"$" 可用来追加到缓冲区末尾。
 		成功时返回 0，失败则返回 1。
-		|Vim9| 脚本中非法 {lnum} 会报错。
+		示例 -- 新建名为 "Story" 的缓冲区，通过列表追加两行，然后通过
+		字符串追加一行。第三次追加调用会失败，但不报错。最后，回显全部
+		缓冲区行及所有 appendbufline() 调用的返回值，并真正删除该缓冲
+		区。
+>vim9
+		  vim9script
+		  var myb: number = bufadd('Story')
+		  bufload(myb)
+		  var a: number = appendbufline(myb, 0, ['Story',
+		    'Once upon a time'])
+		  var z: number = appendbufline(myb, '$', 'THE END')
+		  var x: number = appendbufline(myb, 900, 'After the end!')
+		  [a, z, x]->string()->appendbufline(myb, '$')
+		  echo getbufline(myb, 1, '$')
+		  # ['Story', 'Once upon a time', '', 'THE END', '[0, 0, 1]']
+		  execute $'bwipeout! {myb}'
+<
+		如果 {buf} 不是已加载的缓冲区，返回 1 且不报错。
+		如果 {buf} 为字符串但不匹配任何缓冲区名，报 |E94|，老式 Vim 脚
+		本会同时返回 1。
+		如果 {buf} 不是数值或字符串:
+		- 老式 Vim 脚本返回 1 且不报错。
+		- Vim9 脚本报 |E1220|。
+		如果 {lnum} 大于缓冲区总行数，返回 1，不报错，也不实际追加。
+		如果 {lnum} 为负值:
+		- 老式 Vim 脚本返回 1 且不报错。
+		- Vim9 脚本报 |E966|。
+		如果 {lnum} 不是数值或字符串:
+		- 老式 Vim 脚本会将 |Special| 转换为数值，否则返回 1，且报类型
+		  特定错误。
+		- Vim9 脚本报 |E1220|。
+		如果 {lnum} 为非 "$" 的字符串:
+		- 老式 Vim 脚本的用法类似 |str2nr()|，因此 "1" 对应第 1 行。但
+		  其他字符串值，如 "." 或 "'a"，会被转换为 0，从而使 {text} 在
+		  首行前插入。
+		- Vim9 脚本报 |E1030|。
+		如果 {text} 为空列表，返回 0。
+		如果 {text} 不是字符串、数值或列表类型，Vim9 脚本报 |E1224|。
+		如果缓冲区不可修改，报 |E21|，老式 Vim 脚本同时会返回 1。
+		示例:
+>vim
+		  let s:myb = bufadd('IamNotLoaded')
+		  echo appendbufline('IamNotLoaded', '$', 'NO')
+		  " 1
 
-		如果 {buf} 不是合法缓冲区或 {lnum} 不合法，报错。例如: >
-			:let failed = appendbufline(13, 0, "# THE START")
-<		不过，{text} 为空列表时，非法 {lnum} 也不会报错，因为并不实际
-		使用 {lnum}。
+		  echo appendbufline('NOTABUFFER', '$', 'NO')
+		  " E94: 没有匹配 NOTABUFFER 的缓冲区
+		  " 1
 
-		也可用作列表的 |method|，基是作为第二个参数传递的: >
+		  vim9cmd echo appendbufline(bufnr(), 99999, 'NO')
+		  " 1
+
+		  echo appendbufline(bufnr(), -9, 'NO')
+		  " 1
+		  vim9cmd echo appendbufline(bufnr(), -9, 'NO')
+		  " E966: 无效行号: -9
+
+		  vim9cmd echo appendbufline(bufnr(), '$', [])
+		  " 0
+
+		  echo appendbufline(bufnr(), '$', "builtin.txt is 'noma'")
+		  " E21: 无法修改，因为选项 'modifiable' 已关闭
+		  " 1
+<
+		也可在列表、字符串或列表后用作 |method| (如上方 Vim9 脚本示例
+		的最后一次 appendbufline() 调用所示)，基是作为第三个参数传递
+		的: >
+			mynumber->appendbufline(buf, lnum)
+			mystring->appendbufline(buf, lnum)
 			mylist->appendbufline(buf, lnum)
 <
 		返回类型: |Number|
@@ -932,17 +1116,30 @@ appendbufline({buf}, {lnum}, {text})			*appendbufline()*
 
 argc([{winid}])						*argc()*
 		返回参数列表的文件数目。见 |arglist|。
-		{winid} 省略时，使用当前窗口的参数列表。
+		{winid} 为 0 或省略时，使用当前窗口的参数列表。
 		否则如果 {winid} 是 -1，使用全局参数列表。
 		否则，{winid} 指定参数列表所在的窗口: 窗口号或窗口 ID 均可。
-		如果 {winid} 参数不合法，返回 -1。
-
+		如果 {winid} 不是窗口号或窗口 ID，返回 -1 且不报错。
+		如果 {winid} 不是数值:
+		- 老式 Vim 脚本会尽可能将其自动转换为数值，如 "x" 会转为 0 (当
+		  前窗口)，否则返回 -1 且报类型特定错误。
+		- Vim9 脚本报 |E1210|。
+		示例:
+>vim9
+		  vim9script
+		  # 全局参数列表的文件总数，实际数量会变动
+		  echo argc(-1)
+		  # 多得离谱的一百万个窗口
+		  echo argc(1000000)	# -1
+<
 		返回类型: |Number|
 
 
 argidx()						*argidx()*
-		返回参数列表的当前索引。0 对应首个文件。|argc()| - 1 对应最后
-		一个文件。见 |arglist|。
+		返回当前窗口参数列表的当前项目索引，即 `:args` 在方括号内显示
+		项目的编号。0 对应首个文件。|argc()| - 1 对应最后一个文件。
+		如果参数列表为空，返回 0。
+		见 |arglist|。
 
 		返回类型: |Number|
 
@@ -962,13 +1159,17 @@ arglistid([{winid} [, {tabnr}]])			*arglistid()*
 
 argv([{nr} [, {winid}]])				*argv()*
 		返回参数列表第 {nr} 个参数。见 |arglist|。"argv(0)" 对应首个参
-		数。例如: >
-	:let i = 0
-	:while i < argc()
-	:  let f = escape(fnameescape(argv(i)), '. ')
-	:  exe 'amenu Arg.' .. f .. ' :e ' .. f .. '<CR>'
-	:  let i = i + 1
-	:endwhile
+		数。用参数列表创建弹窗的示例:
+>vim9
+		  vim9script
+		  var i: number
+		  var fl: list<string>
+		  while i < argc()
+		    fl[i] = $"{i}\t{fnameescape(argv(i))}"
+		    ++i
+		  endwhile
+		  fl->popup_notification({time: 5000})
+<
 <		{nr} 参数省略或为 -1 时，返回类型为 |List| 的完整 {arglist}。
 
 		{winid} 参数指定窗口 ID，见 |argc()|。
@@ -981,54 +1182,63 @@ argv([{nr} [, {winid}]])				*argv()*
 
 
 asin({expr})						*asin()*
-		返回 {expr} 的反正弦值，类型为 |Float|，范围在 [-pi/2, pi/2]
-		弧度之间。
-		{expr} 的计算结果必须是 [-1, 1] 区间内的 |Float| 或 |Number|。
-		如果 {expr} 越出 [-1, 1] 区间，返回 "nan"。如果 {expr} 不是
-		|Float| 或 |Number|，返回 0.0。
-		示例: >
-			:echo asin(0.8)
-<			0.927295 >
-			:echo asin(-0.5)
-<			-0.523599
-
-		也可用作 |method|: >
+		返回 {expr} 的反正弦值，以弧度表示，返回值为 [-pi/2, pi/2] 间
+		的浮点数。
+		{expr} 的求值结果必须是 [-1, 1] 区间内的浮点数或数值。
+		如果超出该区间，返回 "nan"。
+		如果 {expr} 求值结果不是浮点数或数值:
+		- 老式 Vim 脚本返回 0.0 并报 |E808|。
+		- Vim9 脚本报 |E1219|。
+		示例:
+>vim9
+		  vim9script
+		  echo asin(0.8)	# 0.927295
+		  echo asin(-0.5)	# -0.523599
+		  echo 1.1->asin()	# nan
+<
+		也可用作 |method| (如上方 Vim9 脚本示例的末行所示): >
 			Compute()->asin()
 <
 		返回类型: |Float|
+
 
 assert_ 函数文档在这里: |assert-functions-details|
 
 
 atan({expr})						*atan()*
-		返回 {expr} 的反正切主值，类型为 |Float|，范围在
-		[-pi/2, +pi/2] 弧度之间。
-		{expr} 的计算结果必须是 |Float| 或 |Number|。否则返回 0.0。
-		示例: >
-			:echo atan(100)
-<			1.560797 >
-			:echo atan(-4.01)
-<			-1.326405
-
-		也可用作 |method|: >
+		返回 {expr} 的反正切主值，以弧度表示，返回值为 [-pi/2, +pi/2]
+		间的浮点数。
+		{expr} 的求值结果必须是浮点数或数值。
+		如果 {expr} 求值结果不是浮点数或数值:
+		- 老式 Vim 脚本返回 0.0 并报 |E808|。
+		- Vim9 脚本报 |E1219|。
+		示例:
+>vim9
+		  vim9script
+		  echo atan(100)	# 1.560797
+		  echo -4.01->atan()	# -1.326405
+<
+		也可用作 |method| (如上方 Vim9 脚本示例的末行所示): >
 			Compute()->atan()
 <
 		返回类型: |Float|
 
 
 atan2({expr1}, {expr2})					*atan2()*
-		返回 {expr1} / {expr2} 的反正切值，类型为 |Float|，范围在
-		[-pi, +pi] 弧度之间。
-		{expr1} 和 {expr2} 的计算结果必须是 |Float| 或 |Number|。否则
-		返回 0.0。
-		示例: >
-			:echo atan2(-1, 1)
-<			-0.785398 >
-			:echo atan2(1, -1)
-<			2.356194
-
-		也可用作 |method|: >
-			Compute()->atan2(1)
+		返回 {expr1} / {expr2} 的反正切值，以弧度表示，返回值为
+		[-pi, +pi] 间的浮点数。
+		{expr1} 和 {expr2} 的求值结果必须是浮点数或数值。
+		如果 {expr1} 或 {expr2} 的求值结果不是浮点数或数值:
+		- 老式 Vim 脚本返回 0.0 并报 |E808|。
+		- Vim9 脚本报 |E1219| 并指明出错的是参数 1 还是参数 2。
+		示例:
+>vim9
+		  vim9script
+		  echo atan2(-1, 1)	# -0.785398
+		  echo 1->atan2(-1)	# 2.356194
+<
+		也可用作 |method| (如上方 Vim9 脚本示例的末行所示): >
+			Compute()->atan2({expr2})
 <
 		返回类型: |Float|
 
@@ -1204,7 +1414,7 @@ balloon_show({expr})					*balloon_show()*
 		身可返回空串或任何占位符，例如 "加载中..."。
 
 		如果不能显示气泡，不做任何事，不会报错。
-		{仅当编译时加入 |+balloon_eval| 或 |balloon_eval_term| 特性才
+		{仅当编译时加入 |+balloon_eval| 或 |+balloon_eval_term| 特性才
 		有效}
 
 		返回类型: 无
@@ -1217,7 +1427,7 @@ balloon_split({msg})					*balloon_split()*
 		也可用作 |method|: >
 			GetText()->balloon_split()->balloon_show()
 
-<		{仅当编译时加入 |balloon_eval_term| 特性才有效}
+<		{仅当编译时加入 |+balloon_eval_term| 特性才有效}
 
 		返回类型: list<any> 或 list<string>
 
@@ -1628,8 +1838,8 @@ char2nr({string} [, {utf8}])				*char2nr()*
 		组合字符当作单独的字符。
 		|nr2char()| 是其逆操作。
 		要把字符串转换为字符对应数值的列表: >
-		    let str = "ABC"
-		    let list = map(split(str, '\zs'), {_, val -> char2nr(val)})
+		  let str = "ABC"
+		  let list = map(split(str, '\zs'), {_, val -> char2nr(val)})
 <		结果是: [65, 66, 67]
 
 		如果 {string} 不是字符串型，返回 0。
@@ -1697,7 +1907,7 @@ charidx({string}, {idx} [, {countcc} [, {utf16}]])	*charidx()*
 
 		想了解如何从字符索引得到字节索引，可参见 |byteidx()| 和
 		|byteidxcomp()|，而要从字符索引得到 UTF-16 索引，可见
-		|utf16idx|。
+		|utf16idx()|。
 		详见 |string-offset-encoding|。
 		示例: >
 			echo charidx('áb́ć', 3)		返回 1
@@ -1759,7 +1969,7 @@ cindent({lnum})						*cindent()*
 clearmatches([{winid}])					*clearmatches()*
 		清除当前窗口中之前通过 |matchadd()| 和 |:match| 命令定义的所有
 		匹配。
-		当 {winid} 存在时，使用对应窗口号或窗口 ID 的窗口，而非默认的
+		当 {winid} 存在时，使用对应窗口号或窗口 ID 的窗口，而非缺省的
 		当前窗口。
 
 		也可用作 |method|: >
@@ -1996,12 +2206,12 @@ confirm({msg} [, {choices} [, {default} [, {type}]]])	*confirm()*
 <		控制台里，每个选项的首个字符用作缺省的快捷键。忽略大小写。
 
 		可选的 {default} 参数指定按 <CR> 时使用的选项序号。1 使得首选
-		项成为缺省，0 则不设定任何缺省。{default} 省略时，默认值为 1。
+		项成为缺省，0 则不设缺省。{default} 省略时，缺省值为 1。
 
 		可选的 {type} 字符串参数指定对话框的类型。仅在 GTK、Mac、Motif
 		和 Win32 GUI 上生效，用于指定图标。可选值为: "Error"、
 		"Question"、"Info"、"Warning" 或 "Generic"。仅首字符起作用。
-		{type} 省略时，默认值为 "Generic"。
+		{type} 省略时，缺省值为 "Generic"。
 
 		如果用户按 <Esc>、CTRL-C 或其他合法的中断键中止了对话框，
 		confirm() 返回 0。
@@ -2028,10 +2238,10 @@ confirm({msg} [, {choices} [, {default} [, {type}]]])	*confirm()*
 
 
 copy({expr})						*copy()*
-		构造 {expr} 的备份。对于数值和字符串，这与直接使用 {expr} 并无
+		构造 {expr} 的副本。对于数值和字符串，这与直接使用 {expr} 并无
 		不同。
-		{expr} 为 |List| 时，建立一个浅备份。这意味着原 |List| 上的修
-		改不会影响新建的备份。反之亦然。不过，各项目共用同一对象，所以
+		{expr} 为 |List| 时，建立一个浅副本。这意味着原 |List| 上的修
+		改不会影响新建的副本。反之亦然。不过，各项目共用同一对象，所以
 		项目的修改会同时影响两个 |List|。
 		|Tuple| 或 |Dictionary| 的复制方式与 |List| 类同。
 		另见 |deepcopy()|。
@@ -2042,8 +2252,8 @@ copy({expr})						*copy()*
 
 
 cos({expr})						*cos()*
-		返回以弧度测量的 {expr} 的余弦值，类型为 |Float|。
-		{expr} 的计算结果必须是 |Float| 或 |Number|。否则返回 0.0。
+		返回以弧度测量的 {expr} 的余弦值，返回值类型为浮点数。
+		{expr} 的求值结果必须是浮点数或数值。否则返回 0.0。
 		示例: >
 			:echo cos(100)
 <			0.862319 >
@@ -2057,9 +2267,8 @@ cos({expr})						*cos()*
 
 
 cosh({expr})						*cosh()*
-		返回 {expr} 的双曲余弦值，类型为 |Float|，范围在 [1, inf] 之
-		间。
-		{expr} 的计算结果必须是 |Float| 或 |Number|。否则返回 0.0。
+		返回 {expr} 的双曲余弦值，返回值为 [1, inf] 间的浮点数。
+		{expr} 的求值结果必须是浮点数或数值。否则返回 0.0。
 		示例: >
 			:echo cosh(0.5)
 <			1.127626 >
@@ -2174,11 +2383,11 @@ debugbreak({pid})					*debugbreak()*
 
 
 deepcopy({expr} [, {noref}])				*deepcopy()* *E698*
-		构造 {expr} 的备份。对于数值和字符串，这与直接使用 {expr} 并无
+		构造 {expr} 的副本。对于数值和字符串，这与直接使用 {expr} 并无
 		不同。
-		{expr} 为 |List| 时，建立一个完整备份。这意味着原 |List| 上的
-		修改不会影响新建的备份。反之亦然。|List| 或 |Dictionary| 项目
-		会递归建立备份。这样，修改备份项目就不会影响原 |List| 里的项
+		{expr} 为 |List| 时，建立一个完整副本。这意味着原 |List| 上的
+		修改不会影响新建的副本。反之亦然。|List| 或 |Dictionary| 项目
+		会递归建立副本。这样，修改副本项目就不会影响原 |List| 里的项
 		目。
 		|Tuple| 或 |Dictionary| 的复制方式与 |List| 类同。
 
@@ -2188,7 +2397,7 @@ deepcopy({expr} [, {noref}])				*deepcopy()* *E698*
 		引用，deepcopy() 将会失败。
 							*E724*
 		嵌套可达 100 层。如果有项目层级超过最大深度且 {noref} 为 1，深
-		备份会失败。
+		副本会失败。
 		另见 |copy()|。
 
 		也可用作 |method|: >
@@ -2292,16 +2501,58 @@ diff({fromlist}, {tolist} [, {options}])		*diff()*
 
 		如果 {fromlist} 和 {tolist} 等同，返回空列表或空串。
 
-		示例: >
-		    :echo diff(['abc'], ['xxx'])
-		     @@ -1 +1 @@
-		     -abc
-		     +xxx
-
-		    :echo diff(['abc'], ['xxx'], {'output': 'indices'})
-		     [{'from_idx': 0, 'from_count': 1, 'to_idx': 0, 'to_count': 1}]
-		    :echo diff(readfile('oldfile'), readfile('newfile'))
-		    :echo diff(getbufline(5, 1, '$'), getbufline(6, 1, '$'))
+		示例，同时给出输出结果:
+>vim
+		  " 仅首项不同
+		  echo diff(['Ow!', 'Aïe!'], ['Ouch!', 'Aïe!'])
+>
+			@@ -1 +1 @@
+			-Ow!
+			+Ouch!
+< >vim9
+		  vim9script
+		  # 忽略所有空白字符的更改意味着全空白项 '   ' 视同 ''
+		  echo ['    ItemOne', '   ', '	 Item3	']
+		    ->diff(['Item1', '', 'Item3'], {'iwhiteall': true})
+< >
+			@@ -1 +1 @@
+			-    ItemOne
+			+Item1
+< >vim9
+		  vim9script
+		  # 给出 'context' 时，同时显示差异项的前后各一项
+		  echo ['One', '2', 'Three', 'Four']
+		    ->diff(['One', 'Two', 'Three', 'Four'], {context: 1})
+< >
+			@@ -1,3 +1,3 @@
+			 One
+			-2
+			+Two
+			 Three
+< >vim9
+		  vim9script
+		  # 仅返回索引字典的 'to' 相关条目
+		  var old: list<string> = ['Aïe!', 'Aua!', 'Ow!']
+		  var new: list<string> = ['Aïe!', 'Aua!', 'Ouch!']
+		  var to_only: list<dict<number>> = diff(old, new,
+		    {'output': 'indices'})
+		    ->map((_, d) => d
+		    ->filter((k, _) => k =~ '^to_'))
+		  echo to_only
+< >
+			[{'to_idx': 2, 'to_count': 1}]
+< >vim9
+		  vim9script
+		  # 执行时，将本缓冲区的第 4 行与第 5 行进行比较
+		  echo getbufline(bufnr(), 4, '$')
+		    ->diff(getbufline(bufnr(), 5, '$'))
+>
+		    @@ -1 +0,0 @@
+		    -		  VIM 参考手册	by Bram Moolenaar
+<
+		要比较两个文件:
+>
+		  :echo diff(readfile('oldfile'), readfile('newfile'))
 <
 		更多例子可见 |diff-func-examples|
 
@@ -2787,7 +3038,7 @@ expand({string} [, {nosuf} [, {list}]])			*expand()*
 		来修改普通的文件名。
 
 		展开 '%' 或 '#' 但当前或轮换文件名没有定义时，会返回空串。在无
-		名缓冲区上使用 "%:p" 时，会返回当前目录，其后附加一个 '/'。
+		名缓冲区上使用 "%:p" 时，会返回当前目录，其后追加一个 '/'。
 		设置 'verbose' 时，'%'、'#' 和 <> 项目的展开在失败时会报错。
 
 		{string} 不以 '%'、'#' 或 '<' 开头时，其展开方式和命令行上的文
@@ -2865,10 +3116,10 @@ extend({expr1}, {expr2} [, {expr3}])			*extend()*
 		{expr3} = "keep": 保留 {expr1} 的值
 		{expr3} = "force": 使用 {expr2} 的值
 		{expr3} = "error": 给出错误信息				*E737*
-		{expr3} 省略时，默认使用 "force"。
+		{expr3} 省略时，缺省使用 "force"。
 
 		只要 {expr2} 非空，{expr1} 就会被修改。如果不想更改原值，先给
-		{expr1} 创建个备份，或者用 |extendnew()| 来生成新的列表/字
+		{expr1} 创建个副本，或者用 |extendnew()| 来生成新的列表/字
 		典/blob。
 		{expr2} 保持不变。
 		如果 {expr1} 被锁住且 {expr2} 非空，操作失败。
@@ -2915,7 +3166,7 @@ feedkeys({string} [, {mode}])				*feedkeys()*
 			忽略其他标志位。		*E980*
 			CTRL-C 中断且包含 't' 标志位时，设置内部 "got_int" 标
 			志位。
-		'i'	插入字符串而非附加 (见上)。
+		'i'	插入字符串而非追加 (见上)。
 		'x'	执行命令，直至预输入清空为止。和 ":normal!" 类似。可以
 			不带 'x' 执行 feedkeys() 数次，然后一次性执行带 'x' 的
 			(可以只带空 {string}) 来执行所有预输入。注意 结束时如
@@ -2973,8 +3224,8 @@ filereadable({file})					*filereadable()*
 
 
 filewritable({file})					*filewritable()*
-		返回数值，名为 {file} 的文件存在且可写时，返回 1。{file} 不存
-		在或者不可写时，返回 0。{file} 指向目录但可写时，返回 2。
+		返回数值，名为 {file} 余的文件存在且可写时，返回 1。{file} 不
+		存在或者不可写时，返回 0。{file} 指向目录但可写时，返回 2。
 
 		也可用作 |method|: >
 			GetName()->filewritable()
@@ -2982,18 +3233,23 @@ filewritable({file})					*filewritable()*
 		返回类型: |Number|
 
 
-filter({expr1}, {expr2})				*filter()*
-		{expr1} 必须是 |List| 、|String|、|Blob| 或者 |Dictionary|。
-		{expr1} 是 |List| 或 |Dictionary| 时，对其中的每个项目计算
-		{expr2}，结果为零或假值时删除该项目。对 |Blob| 里的每个字节和
-		|String| 里的每个字符也采用类似方法。
+filter({expr1}, {expr2})				*filter()* *E1250*
+		{expr1} 必须是列表、字符串、字典或 Blob，使用其他类型会报
+		E1250 (老式 Vim 脚本) 或 |E1251| (Vim9 脚本)。
+>vim
+		  echo filter(99, 9)
+		  " E1250: filter() 的参数必须是列表、字符串、字典 或 Blob
+		  " 99
+<
+		{expr1} 是列表或字典时，对其中的每个项目计算 {expr2}，结果为零
+		或假值时删除该项目。对 Blob 里的每个字节和字符串里的每个字符也
+		采用类似方法。
 
-		{expr2} 必须是 |string| 或 |Funcref|。
+		{expr2} 必须是字符串或函数引用。
 
-		{expr2} 是 |string| 时，{expr2} 内的 |v:val| 包含当前项目的
-		值。对 |Dictionary|、|List|、|Blob| 和 |String| 而言，|v:key|
-		分别包含当前项目的键、当前项目索引、当前字节索引和当前字符索
-		引。
+		{expr2} 是字符串时，{expr2} 内的 |v:val| 包含当前项目的值。对
+		字典、列表、Blob 和字符串类型，|v:key| 分别包含当前项目的键、
+		当前项目索引、当前字节索引和当前字符索引。
 		例如: >
 			call filter(mylist, 'v:val !~ "OLD"')
 <		删除所有出现 "OLD" 的项目。 >
@@ -3022,7 +3278,7 @@ filter({expr1}, {expr2})				*filter()*
 		型错误。
 
 		对 |List| 和 |Dictionary| 而言，本操作是原位操作 (直接在输入上
-		修改)。如果不想更动原始输入，先创建备份: >
+		修改)。如果不想更动原始输入，先创建副本: >
 			:let l = filter(copy(mylist), 'v:val =~ "KEEP"')
 
 <		对于 |List| 或 |Dictionary|，返回经过过滤后的 {expr1}，而对于
@@ -3047,7 +3303,7 @@ finddir({name} [, {path} [, {count}]])			*finddir()*
 		{path} 省略或为空时，使用 'path'。
 
 		可选的 {count} 给出时，查找 {path} 里 {name} 第 {count} 次出
-		现，而非默认的第一次。
+		现，而非缺省的第一次。
 		但 {count} 如果为负，会返回所有匹配路径组成的 |List|。
 
 		与 ex 命令 `:find` 的行为基本相同。
@@ -3081,6 +3337,9 @@ flatten({list} [, {maxdepth}])				*flatten()*
 		{maxdepth} 代表展平嵌套列表的最大层数。
 		如果 {maxdepth} 为零，不修改 {list}。
 		否则，{maxdepth} 必须为正数。
+							*E1108*
+		{maxdepth} 省略时，{list} 不能直接或通过嵌套列表包含自身，否则
+		操作将无法完成。
 
 		如果有错，返回数值零。
 
@@ -3097,7 +3356,7 @@ flatten({list} [, {maxdepth}])				*flatten()*
 
 
 flattennew({list} [, {maxdepth}])			*flattennew()*
-		同 |flatten()|，但先创建 {list} 的备份再进行。
+		同 |flatten()|，但先创建 {list} 的副本再进行。
 
 		返回类型: list<{type}>
 
@@ -3341,7 +3600,7 @@ foreground()						*foreground()*
 		有效}
 
 fullcommand({name} [, {vim9}])				*fullcommand()*
-		获取简短缩写命令的完整命令名；关于命令简写，详见 |20.2|。
+		获取简写命令的完整命令名；关于命令简写，详见 |20.2|。
 
 		字符串参数 {name} 可包含 `:` 或 [range] 前缀，但这些部分会被忽
 		略，也不会出现在返回结果里。
@@ -3486,7 +3745,7 @@ garbagecollect([{atexit}])				*garbagecollect()*
 
 get({list}, {idx} [, {default}])			*get()* *get()-list*
 		获取 |List| {list} 里的第 {idx} 个项目。如果对应项目不存在，返
-		回 {default}。{default} 默认为零。
+		回 {default}。{default} 缺省为零。
 		建议用作 |method|: >
 			mylist->get(idx)
 <
@@ -3495,7 +3754,7 @@ get({list}, {idx} [, {default}])			*get()* *get()-list*
 
 get({tuple}, {idx} [, {default}])			*get()-tuple*
 		获取 |Tuple| {tuple} 里的第 {idx} 个项目。如果对应项目不存在，
-		返回 {default}。{default} 默认为零。
+		返回 {default}。{default} 缺省为零。
 		建议用作 |method|: >
 			mytuple->get(idx)
 <
@@ -3504,7 +3763,7 @@ get({tuple}, {idx} [, {default}])			*get()-tuple*
 
 get({blob}, {idx} [, {default}])			*get()-blob*
 		获取 |Blob| {blob} 里的第 {idx} 个字节。如果对应字节不存在，返
-		回 {default}。{default} 默认为 -1。
+		回 {default}。{default} 缺省为 -1。
 		建议用作 |method|: >
 			myblob->get(idx)
 <
@@ -3513,7 +3772,7 @@ get({blob}, {idx} [, {default}])			*get()-blob*
 
 get({dict}, {key} [, {default}])			*get()-dict*
 		获取 |Dictionary| {dict} 里键为 {key} 的项目。如果对应项目不存
-		在，返回 {default}。{default} 默认为零。有用的例子: >
+		在，返回 {default}。{default} 缺省为零。有用的例子: >
 			let val = get(g:, 'var_name', 'default')
 <		会在 g:var_name 存在时，返回其值，不存在时则返回 'default'。
 		建议用作 |method|: >
@@ -3657,7 +3916,7 @@ getbufvar({buf}, {varname} [, {def}])			*getbufvar()*
 		也可用于全局选项或缓冲区局部选项，但不能用于全局变量、窗口局部
 		变量和窗口局部选项。
 		{buf} 的用法见上述 |bufname()|。
-		如果缓冲区或者变量不存在，返回 {def} (默认值为空串)。不报错。
+		如果缓冲区或者变量不存在，返回 {def} (缺省值为空串)。不报错。
 		示例: >
 			:let bufmodified = getbufvar(1, "&mod")
 			:echo "todo myvar = " .. getbufvar("todo", "myvar")
@@ -4360,7 +4619,7 @@ getinfo({kind}, {name} [, {opts}])			*getinfo()*
 
 			{opts} 包含设置 "vim9" 字段且其值为 |TRUE| 时，使用
 			Vim9 脚本查找规则。不识别简写，部分命令不存在，|FALSE|
-			代表使用老式 Vim 脚本规则。不设置则默认沿用调用方的上
+			代表使用老式 Vim 脚本规则。不设置则缺省沿用调用方的上
 			下文。
 
 			示例: >
@@ -4379,7 +4638,8 @@ getinfo({kind}, {name} [, {opts}])			*getinfo()*
 			scope	"global"、"window"、"buffer"、"global-window"
 				或 "global-buffer"，见 |global-local|
 			default	缺省值，类型与 "type" 匹配，分别为布尔型、数值
-				型或字符串
+				型或字符串。缺省值可能与环境相关，例如依赖于
+				'background' 的当前设置。
 
 			示例: >
 				echo getinfo('option', 'tw')
@@ -4676,10 +4936,10 @@ getqflist([{what}])					*getqflist()*
 			changedtick
 				获取列表被修改的总次数 |quickfix-changedtick|
 			context	获取列表上下文 |quickfix-context|
-			efm	指定解析 "lines" 时使用的错误格式。省略时默认
+			efm	指定解析 "lines" 时使用的错误格式。省略时缺省
 				使用 'errorformat' 选项值
 			id	根据 |quickfix-ID| 获取指定快速修复列表；零代
-				表 "nr" 指定的列表，后者省略时默认为当前列表
+				表 "nr" 指定的列表，后者省略时缺省为当前列表
 			idx	获取列表当前选中项索引。见 |quickfix-index|
 			items	获取列表所有项目
 			lines	指定错误行列表，会用 "efm" 项解析，并返回解析
@@ -4762,8 +5022,9 @@ getreg([{regname} [, 1 [, {list}]]])			*getreg()*
 getreginfo([{regname}])					*getreginfo()*
 		返回字典，包含寄存器 {regname} 的详细信息。包含以下条目:
 			regcontents	寄存器 {regname} 内容行组成的列表，相
-					当于 getreg({regname}, 1, 1)，见
-					|getreg()|。
+					当于
+					getreg({regname}, 1, 1)，
+					见 |getreg()|。
 			regtype		寄存器 {regname} 的类型，见
 					|getregtype()|。
 			isunnamed	布尔标志位，当前无名寄存器指向此寄存器
@@ -4926,7 +5187,7 @@ getscriptinfo([{opts}])					*getscriptinfo()*
 		    variables   在脚本中定义的局部于本脚本的变量列表。仅当
 				{opts} 中用 "sid" 项目指定了特定脚本时，此项目
 				才会出现。
-				注意 这是备份，不可用此字典来修改脚本局部变量
+				注意 这是副本，不可用此字典来修改脚本局部变量
 				的值。
 		    version	Vim 脚本版本号 (|scriptversion|)
 
@@ -4972,7 +5233,7 @@ gettabvar({tabnr}, {varname} [, {def}])			*gettabvar()*
 		{varname} 参数为字符串。{varname} 为空时，返回包含该标签页里所
 		有标签页局部变量的字典。
 		注意 这里必须使用不带 "t:" 前缀的变量名。
-		如果指定的标签页或者变量不存在，返回 {def} (默认为空串)。不会
+		如果指定的标签页或者变量不存在，返回 {def} (缺省为空串)。不会
 		有错误消息。
 
 		也可用作 |method|: >
@@ -4996,7 +5257,7 @@ gettabwinvar({tabnr}, {winid}, {varname} [, {def}])	*gettabwinvar()*
 		{winid} 为零时，使用当前窗口。
 		也可用于全局选项、缓冲区局部选项和窗口局部选项，但不能用于全局
 		变量或者缓冲区局部变量。
-		如果指定的标签页、窗口或者变量不存在，返回 {def} (默认为空
+		如果指定的标签页、窗口或者变量不存在，返回 {def} (缺省为空
 		串)。不会有错误消息。
 		例如: >
 			:let list_is_on = gettabwinvar(1, 2, '&list')
@@ -5067,7 +5328,7 @@ getwininfo([{winid}])					*getwininfo()*
 		每个列表项是包含以下条目的 |Dictionary|:
 			botline		最后一行完整显示的缓冲区行号
 			bufnr		窗口中显示的缓冲区号
-			height		窗口高度 (窗口工具条 winbar 不计算在
+			height		窗口高度 (窗口工具栏 winbar 不计算在
 					内)
 			leftcol		显示的首列列号；仅用于 'wrap' 关闭时
 			loclist		显示位置列表时为 1
@@ -5083,7 +5344,7 @@ getwininfo([{winid}])					*getwininfo()*
 			topline		窗口中显示的首行缓冲区行号
 			variables	一个指向该窗口局部变量字典的引用
 			width		窗口宽度
-			winbar		窗口有工具条时为 1，反之为 0
+			winbar		窗口有工具栏时为 1，反之为 0
 			wincol		窗口最左侧的屏幕列号，相当于
 					|win_screenpos()| 中的 "col"
 			winid		|window-ID|
@@ -5101,7 +5362,7 @@ getwinpos([{timeout}])					*getwinpos()*
 		返回两个数值组成的 |List|，相当于 |getwinposx()| 和
 		|getwinposy()| 返回值的混合:
 			[x-pos, y-pos]
-		{timeout} 可指定以毫秒为单位的等待终端反馈的超时。默认为 100
+		{timeout} 可指定以毫秒为单位的等待终端反馈的超时。缺省为 100
 		毫秒。对于远程终端，可考虑更长的超时。
 		如果取值小于 10 且在指定时限内没有收到反馈，返回上次已有的报告
 		位置。可用于在轮询位置信息的同时执行其他并发操作: >
@@ -5393,7 +5654,8 @@ histdel({history} [, {item}])				*histdel()*
 		下面三者是等价的: >
 			:call histdel("search", histnr("search"))
 			:call histdel("search", -1)
-			:call histdel("search", '^' .. histget("search", -1) .. '$')
+			:call histdel("search", '^' ..
+			  \ histget("search", -1) .. '$')
 <
 		要删除最近的搜索模式，从而使 "n" 命令和 'hlsearch' 使用倒数第
 		二个模式: >
@@ -5798,7 +6060,7 @@ inputdialog({prompt} [, {text} [, {cancelreturn}]])	*inputdialog()*
 		   :if n != ""
 		   :  let &sw = n
 		   :endif
-<		对话框被取消时，返回 {cancelreturn}，默认为空串。
+<		对话框被取消时，返回 {cancelreturn}，缺省为空串。
 		输入 <Enter> 和按 OK 按钮的效果相同。而按 <Esc> 和按 Cancel 按
 		钮的效果相同。
 		备注: 不支持命令行补全。
@@ -6172,8 +6434,8 @@ len({expr})						*len()* *E701*
 <
 		返回类型: |Number|
 
-							*libcall()*
-libcall({libname}, {funcname}, {argument})		*E364* *E368*
+
+libcall({libname}, {funcname}, {argument})	    *libcall()* *E364* *E368*
 		调用在运行库 {libname} 中的函数 {funcname}，并传递单个参数
 		{argument}。
 		可用于调用库函数，尤其是那些专为 Vim 准备的函数。由于只能传递
@@ -6232,7 +6494,7 @@ line({expr} [, {winid}])				*line()*
 
 		若需列号，可用 |col()|。若同时需要行列号，可用 |getpos()|。
 
-		可选的 {winid} 参数用于指定取值的窗口，默认使用当前窗口。
+		可选的 {winid} 参数用于指定取值的窗口，缺省使用当前窗口。
 
 		如果 {expr} 或 {winid} 非法，返回 0。
 
@@ -6319,7 +6581,7 @@ list2str({list} [, {utf8}])				*list2str()*
 
 
 list2tuple({list})					*list2tuple()*
-		根据列表项目的浅备份创建一个新的元组。示例: >
+		根据列表项目的浅副本创建一个新的元组。示例: >
 			list2tuple([1, 2, 3])		返回 (1, 2, 3)
 <		|tuple2list()| 是其逆操作。
 
@@ -6337,7 +6599,7 @@ list2tuple({list})					*list2tuple()*
 
 listener_add({callback} [, {buf} [, {options}]])	*listener_add()*
 		为缓冲区 {buf} 添加回调函数，当缓冲区发生改动时执行。
-		{buf} 可为缓冲区名或编号，合法值可见 |bufname()|。默认使用当前
+		{buf} 可为缓冲区名或编号，合法值可见 |bufname()|。缺省使用当前
 		缓冲区。
 		返回可用于传递给 |listener_remove()| 的唯一 ID。
 
@@ -6463,7 +6725,7 @@ listener_flush([{buf}])					*listener_flush()*
 		执行缓冲区 {buf} 里的所有监听器回调。但没有待处理的改动时，回
 		调不会执行。
 
-		{buf} 可为缓冲区名或编号，合法值可见 |bufname()|。默认使用当前
+		{buf} 可为缓冲区名或编号，合法值可见 |bufname()|。缺省使用当前
 		缓冲区。
 
 		也可用作 |method|: >
@@ -6547,28 +6809,33 @@ luaeval({expr} [, {expr}])				*luaeval()*
 
 
 map({expr1}, {expr2})					*map()*
-		{expr1} 必须是 |List| 、|String|、|Blob| 或 |Dictionary|。
-		{expr1} 是 |List| 或 |Dictionary| 时，{expr1} 里的每个项目会被
-		{expr2} 的计算结果替代。对 |Blob| 里的每个字节和 |String| 里的
-		每个字符 (包括组合字符)，也会用同样的方法被替代。
+		{expr1} 必须是列表、字符串、字典或 Blob，使用其他类型会报
+		|E1250| (老式 Vim 脚本) 或 |E1251| (Vim9 脚本)。
+>vim
+		  echo map(99, 9)
+		  " E1250: map() 的参数必须是列表、字符串、字典或 Blob
+		  " 99
+<
+		{expr1} 是列表或字典时，{expr1} 里的每个项目会被 {expr2} 的求
+		值结果替代。对 Blob 里的每个字节和字符串里的每个字符 (包括组合
+		字符)，也会用同样的方法被替代。
 		如果项目的类型发生变化，可以考虑用 |mapnew()| 来创建新的列表或
 		字典。在 Vim9 脚本里，这是必需的做法。
 
-		{expr2} 必须是 |String| 或 |Funcref|。
+		{expr2} 必须是字符串或函数引用。
 
-		{expr2} 是 |String| 时，{expr2} 内的 |v:val| 包含当前项目的
-		值。对 |Dictionary|、|List|、|Blob| 和 |String| 而言，|v:key|
-		分别包含当前项目的键、当前项目索引、当前字节索引和当前字符索
-		引。
+		{expr2} 是字符串时，{expr2} 内的 |v:val| 包含当前项目的值。对
+		字典、列表、Blob 或字符串而言，|v:key| 分别包含当前项目的键、
+		当前项目索引、当前字节索引和当前字符索引。
 		例如: >
 			:call map(mylist, '"> " .. v:val .. " <"')
 <		在 "mylist" 里，每个列表项的前面加上 "> "，后面加上 " <"。
 
-		注意 {expr2} 既是一个表达式的计算结果，又被用作一个表达式来进
+		注意 {expr2} 既是一个表达式的求值结果，又被用作一个表达式来进
 		行计算。通常最好使用 |literal-string| 来避免反斜杠被加倍。当
 		然，单引号 (') 仍然需要加倍处理。
 
-		{expr2} 是 |Funcref| 时，它应接受两个参数:
+		{expr2} 是函数引用时，它应接受两个参数:
 			1. 当前项目的键或索引。
 			2. 当前项目的值。
 		在老式脚本里，匿名函数如果只接受一个参数，不会报错。但在 Vim9
@@ -6587,13 +6854,13 @@ map({expr1}, {expr2})					*map()*
 <		"key" 如果不用，不可以省略但可以使用短名: >
 			call map(myDict, {_, val -> 'item: ' .. val})
 <
-		对 |List| 或 |Dictionary| 而言，本操作是原位操作 (直接在输入上
-		修改)。如果不想更动原始输入，先创建备份: >
+		对于列表或字典，本操作是原位操作 (直接在输入上修改)。如果不想
+		更动原始输入，先创建副本: >
 			:let tlist = map(copy(mylist), ' v:val .. "\t"')
 
-<		对于 |List| 或 |Dictionary|，返回经过映射处理后修改过的
-		{expr1}，而对于 |Blob| 或 |String|，则返回新值。
-		如果计算 {expr2} 时出错，不再处理 {expr1} 里的后续项目。
+<		对于列表或字典，返回经过映射处理后修改过的 {expr1}，而对 Blob
+		或字符串，则返回新值。
+		如果 {expr2} 求值时出错，不再处理 {expr1} 里的后续项目。
 		{expr2} 是函数引用时，除非该函数定义时带上 "abort" 标志位，忽
 		略函数里的错误。
 
@@ -6861,9 +7128,8 @@ match({expr}, {pat} [, {start} [, {count}]])		*match()*
 <
 		返回类型: |Number|
 
-							*matchadd()* *E290*
-							*E798* *E799* *E801*
-							*E957*
+						*E290* *E798* *E799*
+						*E801* *E957* *matchadd()*
 matchadd({group}, {pattern} [, {priority} [, {id} [, {dict}]]])
 		定义模式 (一个 "匹配")，在当前窗口用高亮组 {group} 高亮。返回
 		标识号 (ID)，该 ID 可用于 |matchdelete()|，以删除相应的匹配。
@@ -6874,7 +7140,7 @@ matchadd({group}, {pattern} [, {priority} [, {id} [, {dict}]]])
 		"Conceal" 值是特别的，它会使匹配被隐藏。
 
 		可选的 {priority} 参数指定匹配的优先级。高优先级的匹配会覆盖低
-		优先级匹配的高亮显示。优先级用整数指定 (负整数也无不可)。默认
+		优先级匹配的高亮显示。优先级用整数指定 (负整数也无不可)。缺省
 		优先级为 10。'hlsearch' 的优先级为零，因此所有正数优先级的匹配
 		都可以覆盖它。语法高亮 (见 'syntax') 采用不同的机制，效果上来
 		说，无论何种优先级的匹配都会覆盖语法的高亮。
@@ -6929,7 +7195,7 @@ matchaddpos({group}, {pos} [, {priority} [, {id} [, {dict}]]])
 		  行号，后者为列号 (首列列号为 1，必须对应 |col()| 返回的字节
 		  索引)。
 		- 三数值列表，如 [23, 11, 3]。同上，但第三个值指定高亮的字节长
-		  度，而不是默认的 1。
+		  度，而不是缺省的 1。
 
 		如果出错，返回 -1。
 
@@ -7016,7 +7282,7 @@ matchdelete({id} [, {winid}])				*E802* *E803*
 		删除先前用 |matchadd()| 或 |:match| 诸命令定义的 ID 为 {id} 的
 		匹配。成功时返回 0，否则返回 -1。示例见 |matchadd()|。
 		|clearmatches()| 可一次删除所有的匹配。
-		{winid} 给出时，使用指定编号或 ID 的窗口，而非默认的当前窗口。
+		{winid} 给出时，使用指定编号或 ID 的窗口，而非缺省的当前窗口。
 
 		也可用作 |method|: >
 			GetMatch()->matchdelete()
@@ -7080,22 +7346,22 @@ matchfuzzy({list}, {str} [, {dict}])			*matchfuzzy()*
 		关于模糊匹配，详见 |fuzzy-matching| 。
 
 		示例: >
-		   :echo matchfuzzy(["clay", "crow"], "cay")
+		  :echo matchfuzzy(["clay", "crow"], "cay")
 <		返回 ["clay"]. >
-		   :echo getbufinfo()->map({_, v -> v.name})->matchfuzzy("ndl")
+		  :echo getbufinfo()->map({_, v -> v.name})->matchfuzzy("ndl")
 <		返回和 "ndl" 模糊匹配的缓冲区名列表。 >
-		   :echo getbufinfo()->matchfuzzy("ndl", {'key' : 'name'})
+		  :echo getbufinfo()->matchfuzzy("ndl", {'key' : 'name'})
 <		返回名字和 "ndl" 模糊匹配的缓冲区信息字典的列表。 >
-		   :echo getbufinfo()->matchfuzzy("spl",
+		  :echo getbufinfo()->matchfuzzy("spl",
 						\ {'text_cb' : {v -> v.name}})
 <		返回名字和 "spl" 模糊匹配的缓冲区信息字典的列表。 >
-		   :echo v:oldfiles->matchfuzzy("test")
+		  :echo v:oldfiles->matchfuzzy("test")
 <		返回和 "test" 模糊匹配的文件名的列表。 >
-		   :let l = readfile("buffer.c")->matchfuzzy("str")
+		  :let l = readfile("buffer.c")->matchfuzzy("str")
 <		返回在 "buffer.c" 文件中，和 "str" 模糊匹配的行的列表。 >
-		   :echo ['one two', 'two one']->matchfuzzy('two one')
+		  :echo ['one two', 'two one']->matchfuzzy('two one')
 <		返回 ['two one', 'one two']。 >
-		   :echo ['one two', 'two one']->matchfuzzy('two one',
+		  :echo ['one two', 'two one']->matchfuzzy('two one',
 						\ {'matchseq': 1})
 <		返回 ['two one']。
 
@@ -7523,7 +7789,7 @@ or({expr}, {expr})					*or()*
 pathshorten({path} [, {len}])				*pathshorten()*
 		将路径 {path} 里的各层目录名缩短并返回其结果。路径尾部的文件名
 		保持不变。路径中的其余部分则都会被缩短为 {len} 个字符。{len}
-		省略或小于 1 时，默认为 1 (保留单个字母)。每个部分中，如果有引
+		省略或小于 1 时，缺省为 1 (保留单个字母)。每个部分中，如果有引
 		导的 '~' 和 '.'，它们不受影响。例如: >
 			:echo pathshorten('~/.vim/autoload/myfile.vim')
 <			~/.v/a/myfile.vim ~
@@ -7639,7 +7905,7 @@ printf({fmt} [, {expr1} ...])				*printf()*
 
 		转换规格说明以 "%" 开始。其后的参数依序如下:
 
-		      % [pos-argument] [flags] [field-width] [.precision] type
+		  % [pos-argument] [flags] [field-width] [.precision] type
 
 		pos-argument
 			不多于一个的位置参数标识符。形式为 {n$}，其中 n >= 1。
@@ -7713,7 +7979,7 @@ printf({fmt} [, {expr1} ...])				*printf()*
 			'l' 修饰符指示参数为长整型，具体是 32 位还是 64 位取决
 			于实际系统。
 			'll' 修饰符指示参数为 64 位。
-			b 和 B 转换标识符不接受宽度修饰符，默认为 64 位整型。
+			b 和 B 转换标识符不接受宽度修饰符，缺省为 64 位整型。
 			这些修饰符通常用处不大。如果类型可从参数推知，修饰符将
 			被忽略。
 
@@ -7778,18 +8044,17 @@ printf({fmt} [, {expr1} ...])				*printf()*
 		    msgid "%s returning %s"
 		    msgstr "返回值 %2$s 来自 %1$s"
 <
-		此例中，输出句子里的两个字符串参数颠倒了顺序。 >
-
-		    echo printf(
-			"In The Netherlands, vim's creator's name is: %1$s %2$s",
-			"Bram", "Moolenaar")
-<		    In The Netherlands, vim's creator's name is: Bram Moolenaar >
-
-		    echo printf(
-			"In Belgium, vim's creator's name is: %2$s %1$s",
-			"Bram", "Moolenaar")
-<		    In Belgium, vim's creator's name is: Moolenaar Bram
-
+		下例中，输出句子里的两个字符串参数在输出中颠倒了顺序。
+>vim
+		  echo printf("In The Netherlands, Vim's creator's name is:\n"
+			\ .. "%1$s %2$s", "Bram", "Moolenaar")
+		  " In The Netherlands, Vim's creator's name is:
+		  " Bram Moolenaar
+		  echo printf("In Belgium, Vim's creator's name is:\n"
+			\ .. "%2$s %1$s", "Bram", "Moolenaar")
+		  " In Belgium, Vim's creator's name is:
+		  " Moolenaar Bram
+<
 		可用 '*' 标识符来通过参数指定宽度 (还有精度)。此时，如果字段使
 		用了位置参数，字段宽度 (精度) 也必须使用位置参数。 >
 
@@ -7893,21 +8158,26 @@ prompt_setcallback({buf}, {expr})			*prompt_setcallback()*
 		将是当前提示所在的位置。此操作可以异步进行。
 		调用回调时会传一个参数，给出用户在提示后输入的文本。如果用户直
 		接按下回车，该参数将会是空串。
-		示例: >
-		   func s:TextEntered(text)
-		     if a:text == 'exit' || a:text == 'quit'
-		       stopinsert
-		       " 复位 'modified'，这样缓冲区才可以被关闭。
-		       " 此处假定没有值得保存的内容。
-		       set nomodified
-		       close
-		     else
-		       " 应用 "a:text" 的实际操作，此例只是重复显示一次。
-		       call append(line('$') - 1, 'Entered: "' .. a:text .. '"')
-		     endif
-		   endfunc
-		   call prompt_setcallback(bufnr(), function('s:TextEntered'))
-
+		以下示例会新建提示缓冲区，每次输入文本都会生成弹窗显示该文本，
+		重复直到用户退出为止:
+>vim9
+		  vim9script
+		  def Entered(txt: string): void
+		    if txt ==# 'q' || txt ==# 'quit'
+		      # 停止输入，然后完全删除提示缓冲区
+		      stopinsert
+		      bwipeout!
+		    else
+		      # 对 txt 执行实用操作 (此例仅用弹窗显示)
+		      popup_notification(txt, {time: 2000})
+		    endif
+		  enddef
+		  new
+		  set buftype=prompt
+		  startinsert
+		  prompt_setprompt(bufnr(), 'q[uit] 退出，或输入任何内容: ')
+		  prompt_setcallback(bufnr(), Entered)
+<
 <		也可用作 |method|: >
 			GetBuffer()->prompt_setcallback(callback)
 <
@@ -8201,7 +8471,7 @@ readfile({fname} [, {type} [, {max}]])			*readfile()*
 		出现了 NL)。
 		文件中的所有 NUL 字符会被 NL 字符替代。
 		{type} 为 "b" 时，会使用二进制模式。此时:
-		- 末行以 NL 结尾时，会附加额外的一个空列表项。
+		- 末行以 NL 结尾时，会追加额外的一个空列表项。
 		- 不删除 CR 字符。
 		否则的话:
 		- 删除出现在 NL 之前的 CR 字符。
@@ -8280,11 +8550,13 @@ reduce({object}, {func} [, {initial}])			*reduce()* *E998*
 		而从第二个项目开始调用 {func}。如果 {initial} 未给出且
 		{object} 为空，则无法计算结果，此时会报错 E998。
 
-		示例: >
-			echo reduce([1, 3, 5], { acc, val -> acc + val })
-			echo reduce(['x', 'y'], { acc, val -> acc .. val }, 'a')
-			echo reduce(0z1122, { acc, val -> 2 * acc + val })
-			echo reduce('xyz', { acc, val -> acc .. ',' .. val })
+		示例:
+>vim9
+		  vim9script
+		  echo reduce('bc', (r, i) => $"{r},{i}", 'a')	# a,b,c
+		  echo reduce([1, 3, 5], (r, i) => r + i)	# 9
+		  echo ('V', 9)->reduce((r, i) => $"{r}{i}")	# V9
+		  echo 0z1122->reduce((r, i) => 2 * r + i)	# 68
 <
 		也可用作 |method|: >
 			echo mylist->reduce({ acc, val -> acc + val }, 0)
@@ -8607,7 +8879,7 @@ reverse({object})					*reverse()*
 		对于元组，返回新元组。
 		对于字符串，返回新字符串。
 		如果 {object} 既不是列表、元组、blob，也不是字符串，返回零。
-		对列表和 blob，如果不想更动原始输入，先创建备份: >
+		对列表和 blob，如果不想更动原始输入，先创建副本: >
 			:let revlist = reverse(copy(mylist))
 <		也可用作 |method|: >
 			mylist->reverse()
@@ -8652,8 +8924,8 @@ rubyeval({expr})					*rubyeval()*
 
 
 screenattr({row}, {col})				*screenattr()*
-		和 |screenchar()| 类同，但返回属性。该数值比较随意，仅可用于和
-		其他位置的属性进行比较。
+		类似 |screenchar()|，但返回属性。该数值比较随意，仅可用于和其
+		他位置的属性进行比较。
 		如果行号或列号越界，返回 -1。
 
 		也可用作 |method|: >
@@ -9004,7 +9276,7 @@ searchpair({start}, {middle}, {end} [, {flags} [, {skip}
 				[, {stopline} [, {timeout}]]]])
 		搜索嵌套的 start-end 组对匹配。可用来查找和一个 "if" 配对的
 		"endif"，并跳过两者间其他嵌套的 if/endif 组对。
-		搜索从光标开始。默认为正向搜索，{flags} 里包含 'b' 时，则执行
+		搜索从光标开始。缺省为正向搜索，{flags} 里包含 'b' 时，则执行
 		反向搜索。
 		找到匹配时，光标移动到匹配位置，并返回匹配所在的行号。如果没有
 		找到匹配，返回 0 或者 -1，光标不会移动。也不会给出错误信息。
@@ -9057,24 +9329,35 @@ searchpair({start}, {middle}, {end} [, {flags} [, {skip}
 		位置变成了实际结束模式之后零宽度位置，因此光标仍被视为留在组对
 		的内部)。
 
-		例如，要找到 Vim 脚本里的 "endif" 命令: >
-
-	:echo searchpair('\<if\>', '\<el\%[seif]\>', '\<en\%[dif]\>', 'W',
-			\ 'getline(".") =~ "^\\s*\""')
-
-<		光标必须位于待匹配的 "if" 之上或之后。注意 这里使用了单引号字
-		符串以避免反斜杠加倍。skip 表达式只会跳过从行首开始的注释，但
-		无法识别命令之后的注释。另外，一行中间出现的单词 "en" 或 "if"
-		也被当作匹配。
-		另一个例子，搜索和 "}" 配对的 "{": >
-
-	:echo searchpair('{', '', '}', 'bW')
-
-<		光标必须位于待匹配的 "}" 之上或之前。如果要额外跳过被语法高亮
-		识别为字符串常量中的匹配: >
-
-	:echo searchpair('{', '', '}', 'bW',
-	     \ 'synIDattr(synID(line("."), col("."), 0), "name") =~? "string"')
+		在 Vim9 脚本中查找成对 "endif" 命令的简单示例 (用法，先可视选
+		中以下脚本，然后加载 (通过 `:'<,'>so`)。会输出与 "if true" 配
+		对的 "endif" 的行号):
+>vim9
+		  vim9script
+		  # 将光标移到第二个 if 块中的 # 上
+		  cursor(line('.') + 6, 9)
+		  echo searchpair('\v<if>', '', '\v<endif>')
+		  if 1 == 1
+		    if true == true
+		      # 注释
+		    endif
+		  endif
+		  # 输出第一个 endif 的行号 (光标现所在行)
+<
+		另一个示例，用于查找与 "}" 配对的 "{":
+>vim
+		  call searchpair('{', '', '}', 'bW')
+		  " 用法: 先将光标置于 { 之后，} 之上或之前的任意位置。然后用
+		  " :.so 执行此命令。
+<
+		扩展示例，同上，但跳过语法高亮识别为 "comment" 高亮组的匹配项:
+>vim
+		  vim9cmd echo searchpair('{', '', '}', 'W',
+			'synIDattr(synID(line("."), col("."), 0), ' ..
+			'"name") =~? "vim9Comment"')	# 跳过此处: }
+		  " 目标是找到此处的 }，因为它属于 vimLineComment 高亮组，而非
+		  " vim9Comment，因此 {skip} 会跳过 "跳过此处:" 后的 } " (如果
+		  " 没有指定 {skip}，找到的会是该处的 })。
 <
 		返回类型: |Number|
 
@@ -9547,15 +9830,15 @@ setqflist({list} [, {action} [, {what}]])		*setqflist()*
 				示例可参见 |quickfix-window-function|。
 		    title	快速修复列表的标题。见 |quickfix-title|
 		{what} 中出现的尚不支持的条目会被忽略。
-		"nr" 省略时，默认修改当前快速修复列表。要创建新的快速修复列
+		"nr" 省略时，缺省修改当前快速修复列表。要创建新的快速修复列
 		表，可将 "nr" 设为比快速修复栈当前大小大一的值。
 		在修改现有快速修复列表时，为了确保操作的是正确的列表，应该使用
 		"id" 而不是 "nr" 来指定列表。
 
 		示例 (另见 |setqflist-examples|): >
-		   :call setqflist([], 'r', {'title': 'My search'})
-		   :call setqflist([], 'r', {'nr': 2, 'title': 'Errors'})
-		   :call setqflist([], 'a', {'id':qfid, 'lines':["F1:10:L10"]})
+		  :call setqflist([], 'r', {'title': 'My search'})
+		  :call setqflist([], 'r', {'nr': 2, 'title': 'Errors'})
+		  :call setqflist([], 'a', {'id':qfid, 'lines':["F1:10:L10"]})
 <
 		成功时返回零，而失败时返回 -1。
 
@@ -9576,7 +9859,7 @@ setreg({regname}, {value} [, {options}])		*setreg()*
 
 		{value} 可以是 |getreg()| 或 |getreginfo()| 返回的任何类型，包
 		括字符串、|List| 或 |Dict|。
-		{options} 包含 "a" 或者 {regname} 为大写时，该值被附加于现有值
+		{options} 包含 "a" 或者 {regname} 为大写时，该值被追加于现有值
 		之后，而非替代现有值。
 
 		{options} 还可以指定寄存器新的类型规格:
@@ -9593,9 +9876,8 @@ setreg({regname}, {value} [, {options}])		*setreg()*
 		成功时返回零，而失败时返回非零。
 
 							*E883*
-		备注: 在设置搜索和表达式寄存器 (译者注: |'/| 和 |'=|) 时，不能
-		使用两个或更多项目的 |List|。
-		      |List|。无项目的列表相当于空串。
+		备注: 在设置搜索和表达式寄存器 (译者注: |quote/| 和 |quote=|)
+		时，不能使用两个或更多项目的 |List|。无项目的列表相当于空串。
 
 		示例: >
 			:call setreg(v:register, @*)
@@ -9616,7 +9898,7 @@ setreg({regname}, {value} [, {options}])		*setreg()*
 		复寄存器的原始内容，因为此时，换行符和 Nul 字节都会用换行符表
 		示，见 |NL-used-for-Nul|)。
 
-		也可以通过向寄存器附加空串来改变寄存器类型，而不修改其原有内
+		也可以通过向寄存器追加空串来改变寄存器类型，而不修改其原有内
 		容: >
 			:call setreg('a', '', 'al')
 
@@ -9769,7 +10051,7 @@ shiftwidth([{col}])					*shiftwidth()*
 
 		参数 {col} 给出时，指定列号，返回该列号所对应的 'shiftwidth'
 		值。这与 'vartabstop' 特性有关。如果打开了 'vartabstop' 设置但
-		{col} 省略，默认列号为 1。
+		{col} 省略，缺省列号为 1。
 
 		也可用作 |method|: >
 			GetColumn()->shiftwidth()
@@ -9848,7 +10130,7 @@ slice({expr}, {start} [, {end}])			*slice()*
 sort({list} [, {how} [, {dict}]])			*sort()* *E702*
 		对 {list} 中的项目进行排序，直接原位修改列表。返回 {list}。
 
-		如果不想更动原始输入，先创建备份: >
+		如果不想更动原始输入，先创建副本: >
 			:let sortedlist = sort(copy(mylist))
 
 <		{how} 省略或为字符串时，sort() 按照每个项目的字符串表示形式进
@@ -10037,7 +10319,7 @@ spellbadword([{sentence}])				*spellbadword()*
 
 spellsuggest({word} [, {max} [, {capital}]])		*spellsuggest()*
 		返回 |List|，包含可作为 {word} 替代的拼写建议。
-		{max} 给出时，设置返回建议的数目上限。默认不超过 25 个建议。
+		{max} 给出时，设置返回建议的数目上限。缺省不超过 25 个建议。
 
 		{capital} 参数给出且非零时，只给出大写开头的拼写建议。可在
 		'spellcapcheck' 匹配之后的单词上使用此功能。
@@ -10148,7 +10430,7 @@ state([{what}])						*state()*
 			|ch_readraw()| 读入 json 时
 		    S	不触发 |SafeState| 或 |SafeStateAgain| 的情形，如在
 			|f| 命令或计数之后
-		    c	执行回调时，也包括计时器 (递归调用时会重复此字符多次，
+		    c	执行回调时，也包括定时器 (递归调用时会重复此字符多次，
 			最多会是 "ccc")
 		    s	屏幕已经为消息滚动过
 
@@ -10328,7 +10610,7 @@ strchars({string} [, {skipcc}])				*strchars()*
 
 strdisplaywidth({string} [, {col}])			*strdisplaywidth()*
 		返回字符串 {string} 从屏幕列 {col} 开始时 (首列的列号为零) 在
-		屏幕上占据的显示单元的数目，类型为数值。{col} 省略时默认为零。
+		屏幕上占据的显示单元的数目，类型为数值。{col} 省略时缺省为零。
 		否则给出字符串起始位置的屏幕列号。这会影响制表符的计算方式。
 		使用当前窗口里的选项设置。其中一些影响显示的选项会对返回值有影
 		响，如 'tabstop' 和 'display'。
@@ -10345,7 +10627,7 @@ strdisplaywidth({string} [, {col}])			*strdisplaywidth()*
 
 strftime({format} [, {time}])				*strftime()*
 		返回将指定的日期和时间按照 {format} 字符串排版后的字符串。
-		{time} 给出时使用指定的时间，默认使用当前时间。可接受的
+		{time} 给出时使用指定的时间，缺省使用当前时间。可接受的
 		{format} 格式取决于系统。这意味着本函数不可移植！具体的格式请
 		参见 C 函数 strftime() 的参考手册。返回结果的最大长度是 80 个
 		字符。
@@ -10407,20 +10689,20 @@ string({expr})						*string()*
 		返回 {expr} 转换后的字符串。{expr} 为数值、浮点数、字符串、
 		blob 或它们的复合形式时，使用 |eval()| 可以将字符串转换回原来
 		的值。
-			{expr} 类型	返回值 ~
-			字符串		'string' (其中的单引号加倍)
-			数值		123
-			浮点数		123.123456 或 1.23456e8
-			函数引用	function('name')
-			blob		0z00112233.44556677.8899
-			列表		[item, item]
-			元组		(item, item)
-			字典		{key: value, key: value}
-			类		class SomeName
-			对象		object of SomeName {lnum: 1, col: 3}
-			枚举		enum Enumname
-			枚举值		enum name.value {name: str,
-					ordinal: nr}
+
+		  {expr} 类型	返回值 ~
+		  字符串	'string' (其中的单引号加倍)
+		  数值		123
+		  浮点数	123.123456 或 1.23456e8
+		  函数引用	function('name')
+		  Blob		0z00112233.44556677.8899
+		  列表		[item, item]
+		  元组		(item, item)
+		  字典		{key: value, key: value}
+		  类		class SomeName
+		  对象		object of SomeName {lnum: 1, col: 3}
+		  枚举		enum Enumname
+		  枚举值	enum name.value {name: str, ordinal: nr}
 
 		|List|、|Tuple| 或 |Dictionary| 中如有递归引用，该递归引用会被
 		替换为 "[...]"、"(...)" 或 "{...}"。在此返回值上运行 |eval()|
@@ -10479,7 +10761,8 @@ strpart({src}, {start} [, {len} [, {chars}]])		*strpart()*
 
 strptime({format}, {timestring})			*strptime()*
 		返回符合 {format} 指定格式的 {timestring} 解析后得到的日期和时
-		间的 unix 时间戳，类型为数值。
+		间的 unix 时间戳，类型为数值。{timestring} 按本地时间解析，因
+		此返回的数值取决于时区设置，包括 $TZ 所设值。
 
 		可接受的 {format} 取决于系统，这意味着本函数不可移植！具体格式
 		见 C 函数 strptime() 的手册页。特别要注意避免 "%c"。$TZ 的值也
@@ -10495,15 +10778,20 @@ strptime({format}, {timestring})			*strptime()*
 
 		另见 |strftime()|。
 
-		示例: >
-		  :echo strptime("%Y %b %d %X", "1997 Apr 27 11:49:23")
-<		  862156163 >
-		  :echo strftime("%c", strptime("%y%m%d %T", "970427 11:53:55"))
-<		  Sun Apr 27 11:53:55 1997 >
-		  :echo strftime("%c", strptime("%Y%m%d%H%M%S", "19970427115355") + 3600)
-<		  Sun Apr 27 12:53:55 1997
-
-		也可用作 |method|: >
+		示例，所有时间戳会通过 |strftime()| 转回，确保输出不依赖当前时
+		区:
+>vim9
+		  vim9script
+		  const FORMAT: string = '%Y-%m-%d %H:%M:%S'
+		  echo strftime(FORMAT, strptime('%Y %b %d %T',
+		    '1997 Apr 27 11:49:23'))	# 1997-04-27 11:49:23
+		  echo strftime(FORMAT, strptime('%y%m%d %T',
+		    '970427 11:53:55'))		# 1997-04-27 11:53:55
+		  # 在时间戳上增加一个小时 (3600 秒)
+		  const T: number = '%Y%m%d%H%M%S'->strptime('19970427225959')
+		  echo FORMAT->strftime(T + 3600)	# 1997-04-27 23:59:59
+<
+		也可用作 |method| (如上方 Vim9 脚本示例的末行所示): >
 			GetFormat()->strptime(timestring)
 <
 		并非所有系统都支持本函数。要确认是否可用: >
@@ -10608,8 +10896,8 @@ submatch({nr} [, {list}])				*submatch()* *E935*
 		如果出错，返回空串或空列表。
 
 		例如: >
-			:s/\d\+/\=submatch(0) + 1/
-			:echo substitute(text, '\d\+', '\=submatch(0) + 1', '')
+		  :s/\d\+/\=submatch(0) + 1/
+		  :echo substitute(text, '\d\+', '\=submatch(0) + 1', '')
 <		找到行内第一个数值，返回时加上 1。
 		换行符会用 <NL> 表示。
 
@@ -10732,8 +11020,9 @@ synID({lnum}, {col}, {trans})				*synID()*
 
 		如果出错，返回零。
 
-		例如 (回显光标所在的语法项目名): >
-			:echo synIDattr(synID(line("."), col("."), 1), "name")
+		例如 (回显光标所在的语法项目名):
+>vim
+		  echo synIDattr(synID(line('.'), col('.'), 1), 'name')
 <
 		返回类型: |Number|
 
@@ -10899,10 +11188,8 @@ system({expr} [, {input}])				*system()* *E677*
 		都会被替换为 SOH (0x01)。
 
 		{expr} 为字符串时，执行的命令是根据多个选项以下述方法构造的:
-		'shell' 'shellcmdflag' 'shellxquote' {expr} 'shellredir'
-			\ {tmp} 'shellxquote'
+		  'shell' 'shellcmdflag' 'sxq' {expr} 'shellredir' {tmp} 'sxq'
 		({tmp} 是自动生成的一个临时文件名)。
-		(译者注: 实际为一行，这里分为两行只是为了排版方便)
 		Unix 上，{expr} 会用小括号包围，用于支持连接的多条命令。
 
 		以加工 ("cooked") 模式执行命令，这样可用 CTRL-C 来中止命令 (至
@@ -10949,7 +11236,7 @@ systemlist({expr} [, {input}])				*systemlist()*
 
 tabpagebuflist([{arg}])					*tabpagebuflist()*
 		返回和当前标签页里每个窗口相关联的缓冲区编号组成的 |List|。
-		{arg} 给出所使用的标签页编号。默认使用当前标签页。
+		{arg} 给出所使用的标签页编号。缺省使用当前标签页。
 		如果 {arg} 非法，返回数值零。
 		要得到所有标签页里的所有缓冲区的列表，可用: >
 			let buflist = []
@@ -11076,9 +11363,9 @@ taglist({expr} [, {filename}])				*taglist()*
 
 
 tan({expr})						*tan()*
-		返回以弧度测量的 {expr} 的正切值，类型为 |Float|，范围在
-		[-inf, inf] 之间。
-		{expr} 的计算结果必须是 |Float| 或 |Number|。否则返回 0.0。
+		返回以弧度测量的 {expr} 的正切值，返回值为 [-inf, inf] 间的浮
+		点数。
+		{expr} 的求值结果必须是浮点数或数值。否则返回 0.0。
 		示例: >
 			:echo tan(10)
 <			0.648361 >
@@ -11092,9 +11379,8 @@ tan({expr})						*tan()*
 
 
 tanh({expr})						*tanh()*
-		返回 {expr} 的双曲正切值，类型为 |Float|，范围在 [-1, 1] 之
-		间。
-		{expr} 的计算结果必须是 |Float| 或 |Number|。否则返回 0.0。
+		返回 {expr} 的双曲正切值，返回值为 [-1, 1] 间的浮点数。
+		{expr} 的求值结果必须是浮点数或数值。否则返回 0.0。
 		示例: >
 			:echo tanh(0.5)
 <			0.462117 >
@@ -11121,23 +11407,23 @@ tempname()						*temp-file-name*
 		返回类型: |String|
 
 
-term_ 函数文档在这里: |terminal-function-details|
+term_ 函数文档在这里: |terminal-functions-details|
 
 
 terminalprops()						*terminalprops()*
 		返回由 Vim 根据 |t_RV| 请求的应答内容检测到的终端属性组成的
 		|Dictionary|。原始应答可见 |v:termresponse|。如果
 		|v:termresponse| 为空，多数条目的值会是 'u'，代表未知。
-		   cursor_style		是否可发送 |t_RS| **
-		   cursor_blink_mode	是否可发送 |t_RC| **
-		   underline_rgb	|t_8u| 是否可用 **
-		   mouse		支持的鼠标类型
-		   kitty		是否检测到 Kitty 终端
-		   decrqm		是否支持 DECRQM 终端序列
-		   rgb			终端是否支持真彩 **
-		   undercurl		"\e[4:3m" 是否产生下曲线效果 **
+		  cursor_style		是否可发送 |t_RS| **
+		  cursor_blink_mode	是否可发送 |t_RC| **
+		  underline_rgb		|t_8u| 是否可用 **
+		  mouse			支持的鼠标类型
+		  kitty			是否检测到 Kitty 终端
+		  decrqm		是否支持 DECRQM 终端序列
+		  rgb			终端是否支持真彩 **
+		  undercurl		"\e[4:3m" 是否产生下曲线效果 **
 
-		** 值 'u' 代表未知，'y' 代表是，'n' 代表否
+		  ** 值 'u' 代表未知，'y' 代表是，'n' 代表否
 
 		如果没有 |+termresponse| 特性，返回空字典。
 
@@ -11213,8 +11499,8 @@ timer_pause({timer}, {paused})				*timer_pause()*
 
 		{仅当编译时加入 |+timers| 特性才有效}
 
-							*timer_start()*
-timer_start({time}, {callback} [, {options}])		 *timer* *timers*
+					*timer_start()* *timer* *timers*
+timer_start({time}, {callback} [, {options}])
 		新建定时器，并返回定时器 ID。
 
 		{time} 是以毫秒为单位的等待时间。表示回调被调用的最短间隔。如
@@ -11228,7 +11514,7 @@ timer_start({time}, {callback} [, {options}])		 *timer* *timers*
 
 		{options} 是字典。支持的条目有:
 		   "repeat"	重复调用回调的次数。-1 代表永远。此项省略时，
-				默认调用回调一次。
+				缺省调用回调一次。
 				如果回调函数连续三次出错，取消重复。这可以避免
 				错误信息累积过多，从而导致 Vim 无法正常使用。
 
@@ -11319,7 +11605,7 @@ trim({text} [, {mask} [, {dir}]])			*trim()*
 		从 {text} 的开头和/或结尾删除 {mask} 里出现的字符，返回新字符
 		串。
 
-		{mask} 省略或为空串时，默认是从 0x00 到 0x20 为止的所有字符
+		{mask} 省略或为空串时，缺省是从 0x00 到 0x20 为止的所有字符
 		(包括 Tab、空格、NL 和 CR)，加上不换行空格 0xa0。
 
 		可选的 {dir} 参数指定删除字符的位置:
@@ -11331,16 +11617,15 @@ trim({text} [, {mask} [, {dir}]])			*trim()*
 		本函数能正确处理多字节字符。
 		如果出错，返回空串。
 
-		示例: >
-			echo trim("   some text ")
-<		返回 "some text" >
-			echo trim("  \r\t\t\r RESERVE \t\n\x0B\xA0") .. "_TAIL"
-<		返回 "RESERVE_TAIL" >
-			echo trim("rm<Xrm<>X>rrm", "rm<>")
-<		返回 "Xrm<>X" (不删除中间部分的字符) >
-			echo trim("  vim  ", " ", 2)
-<		返回 "  vim"
-
+		示例:
+>vim9
+		  vim9script
+		  echo trim("\tOnly \t\t", "\x09") .. 'tabs'	# Only tabs
+		  echo trim("	 something ", '', 1) .. '<<'	# something <<
+		  echo trim(" \r\t\ R \n\x0B\xA0") .. "_TAIL"	# R_TAIL
+		  echo trim("rm<Xrm<>X>rrm", "rm<>")		# Xrm<>X
+		  echo "    vim  "->trim(" ", 2)		#     vim
+<
 		也可用作 |method|: >
 			GetText()->trim()
 <
@@ -11366,7 +11651,7 @@ trunc({expr})						*trunc()*
 
 
 tuple2list({tuple})					*tuple2list()*
-		根据元组项目的浅备份创建一个新的列表。示例: >
+		根据元组项目的浅副本创建一个新的列表。示例: >
 			tuple2list((1, 2, 3))		返回 [1, 2, 3]
 <		|list2tuple()| 是其逆操作。
 
@@ -11445,7 +11730,7 @@ undofile({name})					*undofile()*
 
 
 undotree([{buf}])					*undotree()*
-		返回 {buf} 指定的缓冲区 (省略时默认为当前缓冲区) 的撤销树的当
+		返回 {buf} 指定的缓冲区 (省略时缺省为当前缓冲区) 的撤销树的当
 		前状态。
 		返回值是包含以下条目的 |Dictionary|:
 		  "seq_last"	已使用过的最大撤销序列号。
@@ -11480,7 +11765,7 @@ undotree([{buf}])					*undotree()*
 
 uniq({list} [, {func} [, {dict}]])			*uniq()* *E882*
 		删除 {list} 里相邻重复项的第二个及之后的重复项，直接原位修改列
-		表。返回 {list}。如果不想更动原始输入，先创建备份: >
+		表。返回 {list}。如果不想更动原始输入，先创建副本: >
 			:let newlist = uniq(copy(mylist))
 <		缺省的比较函数使用每个项目的字符串表示形式。{func} 和 {dict}
 		的用法可见 |sort()|。
@@ -11557,7 +11842,7 @@ utf16idx({string}, {idx} [, {countcc} [, {charidx}]])	*utf16idx()*
 
 		想了解如何从 UTF-16 索引得到字节索引，可参见 |byteidx()| 和
 		|byteidxcomp()|，而要从 UTF-16 索引得到字符索引，可见
-		|charidx|。
+		|charidx()|。
 		详见 |string-offset-encoding|。
 		示例: >
 			echo utf16idx('a😊😊', 3)	返回 2
@@ -11600,7 +11885,7 @@ virtcol({expr} [, {list} [, {winid}]])			*virtcol()*
 		使用 'virtualedit' 时，{expr} 可以用 [lnum, col, off] 形式，其
 		中 "off" 为从对应字符的起始位置算起以屏幕列为单位的偏移量。例
 		如，在制表符的内部或在一行文本末尾之后的某个位置。"off" 省略
-		时，默认为零。当前模式下使用了虚拟编辑时，也可能返回行尾之后的
+		时，缺省为零。当前模式下使用了虚拟编辑时，也可能返回行尾之后的
 		位置。另见 'virtualedit'
 
 		行上方的 |virtual-text| 占用独立屏幕行，并且像回绕行一样参与计
@@ -11609,26 +11894,27 @@ virtcol({expr} [, {list} [, {winid}]])			*virtcol()*
 		{list} 给出且非零时，返回由字符占据的首末两个屏幕位置组成的列
 		表。
 
-		可选的 {winid} 参数给出时，从该窗口取值而不是默认的当前窗口。
+		可选的 {winid} 参数给出时，从该窗口取值而不是缺省的当前窗口。
 
 		注意 {expr} 中如果使用位置标记，只能使用当前文件里的位置标记。
 
-		示例: >
-			" 假定文本为 "foo^Lbar"，光标在 "^L" 上:
-
-			virtcol(".")	" 返回 5
-			virtcol(".", 1)	" 返回 [4, 5]
-			virtcol("$")	" 返回 9
-
-			" 假定文本为 "	  there"，'t 位置标记在 'h' 上:
-
-			virtcol("'t")	" 返回 6
+		示例 (假定以 |linewise-visual| 模式选中以下脚本并执行):
+>vim9
+		  vim9script
+		  echo virtcol(".")	# 8
+		  echo virtcol(".", 1)	# [1, 8]
+		  echo virtcol("$")	# 29
 <
 		首屏幕列的列号为 1。如果出错，返回 0 或 [0,0]。
 
-		下面给出一个更高级的示例，用于计算并显示所有行中的最大行长: >
-		    echo max(map(range(1, line('$')), "virtcol([v:val, '$'])"))
-
+		下面给出一个更高级的示例，显示缓冲区所有行中，屏幕列宽度最长的
+		行及其屏幕列宽度:
+>vim9
+		  vim9script
+		  echo range(1, line('$'))
+		    ->mapnew((_, ln) => [ln, virtcol([ln, '$'])])
+		    ->reduce((acc, val) => val[1] > acc[1] ? val : acc)
+<
 <		也可用作 |method|: >
 			GetPos()->virtcol()
 <
@@ -11744,9 +12030,9 @@ win_findbuf({bufnr})					*win_findbuf()*
 
 win_getid([{win} [, {tab}]])				*win_getid()*
 		返回指定窗口的 |window-ID|。
-		{win} 省略时，默认使用当前窗口。否则使用指定编号的窗口。顶部窗
+		{win} 省略时，缺省使用当前窗口。否则使用指定编号的窗口。顶部窗
 		口的窗口号为 1。
-		{tab} 省略时，默认使用当前标签页，否则使用指定编号为 {tab} 的
+		{tab} 省略时，缺省使用当前标签页，否则使用指定编号为 {tab} 的
 		标签页。首个标签页的标签页号为一。
 		如果指定窗口不存在，返回零。
 
@@ -11768,7 +12054,7 @@ win_gettype([{winid}])					*win_gettype()*
 			"quickfix"	|quickfix-window|
 			"unknown"	窗口 {winid} 不存在
 
-		{winid} 省略时，默认返回当前窗口的类型。
+		{winid} 省略时，缺省返回当前窗口的类型。
 		{winid} 给出时，给出窗口号或 |window-ID|，返回指定窗口的类型。
 
 		另见 'buftype' 选项。例如，在弹出窗口中运行终端时，'buftype'
@@ -11828,7 +12114,7 @@ win_move_separator({winid}, {offset})			*win_move_separator()*
 		返回类型: |Number|
 
 
-win_move_statusline({winid}, {offset})			*win_move_statusline()*
+win_move_statusline({winid}, {offset})		*win_move_statusline()*
 		将窗口 {winid} 的状态行 (也就是其下边界) 移动 {offset} 行，就
 		像用鼠标拖动的效果一样。{winid} 可为窗口号或 |window-ID|。正值
 		的 {offset} 会向下移动，而负值的 {offset} 会向上移动。移动窗口
@@ -11872,7 +12158,7 @@ win_splitmove({winid}, {target} [, {options}])		*win_splitmove()*
 		  "vertical"	为 TRUE 时垂直分割，类似于 |:vsplit|。
 		  "rightbelow"	为 TRUE 时，新分割窗口会出现在下方或右方 (垂直
 				分割)。为 FALSE 时，新分割窗口会出现在上方或左
-				方 (垂直分割)。省略时，默认使用 'splitbelow'
+				方 (垂直分割)。省略时，缺省使用 'splitbelow'
 				和 'splitright' 的值。
 
 		也可用作 |method|: >
@@ -11916,7 +12202,7 @@ winheight({winid})					*winheight()*
 		{winid} 为零时，返回当前窗口的高度。如果窗口 {winid} 不存在，
 		返回 -1。
 		已存在的窗口的高度最小为零。
-		窗口工具条行的高度不计算在内。
+		窗口工具栏行的高度不计算在内。
 		示例: >
   :echo "当前窗口有 " .. winheight(0) .. " 行。"
 
@@ -12201,6 +12487,7 @@ cmdline_hist		编译时加入了 |cmdline-history| 的支持。
 cmdline_info		编译时加入了 'showcmd' 和 'ruler' 的支持。
 comments		编译时加入了 'comments' 的支持。
 compatible		编译时确保和 Vi 非常兼容。
+conceal			编译时加入了 |conceal|的支持。
 conpty			|ConPTY| 可用的平台。
 cryptv			编译时加入了加密支持 |encryption|。
 cscope			编译时加入了 |cscope| 的支持。
